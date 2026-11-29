@@ -1,7 +1,14 @@
 "use client";
 
-import { ActionButton, BottomSheet, Portal } from "@seed-design/react";
-import { useState, useSyncExternalStore } from "react";
+import {
+  ActionButton,
+  BottomSheet,
+  LoadingIndicator,
+  Portal,
+  ProgressCircle,
+  Skeleton,
+} from "@seed-design/react";
+import { type CSSProperties, useState, useSyncExternalStore } from "react";
 import {
   useAdventureQuery,
   useGoBackCardMutation,
@@ -36,6 +43,27 @@ function subscribeAdventureId(onStoreChange: () => void) {
 
 function getClientAdventureId(): string | null {
   return readStoredAdventure()?.adventureId ?? null;
+}
+
+const INLINE_SPINNER_STYLE = {
+  "--size": "14px",
+  "--thickness": "2px",
+} as CSSProperties;
+
+function renderButtonContent(loading: boolean, label: string) {
+  if (!loading) return label;
+  return (
+    <LoadingIndicator
+      indicator={
+        <ProgressCircle.Root size="inherit" tone="inherit" aria-hidden="true">
+          <ProgressCircle.Track />
+          <ProgressCircle.Range />
+        </ProgressCircle.Root>
+      }
+    >
+      {label}
+    </LoadingIndicator>
+  );
 }
 
 function getServerAdventureId(): undefined {
@@ -126,9 +154,38 @@ export function AdventureShell() {
 
   if (adventureId === undefined || (adventureId && adventureQuery.isPending)) {
     return (
-      <section className="my-auto rounded-r4 border border-stroke-neutral-muted bg-bg-layer-default p-x5">
-        <p role="status" className="t3-regular text-fg-neutral-muted">{t.login.loading}</p>
-      </section>
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t.login.loading}
+        className="flex flex-1 flex-col gap-x3"
+      >
+        <span className="sr-only">{t.login.loading}</span>
+        <div className="flex items-center justify-between gap-x3">
+          <Skeleton radius="8" width="56px" height="26px" />
+          <Skeleton radius="full" width="112px" height="40px" />
+        </div>
+
+        <section className="flex flex-1 flex-col rounded-r4 border border-stroke-neutral-muted bg-bg-layer-default p-x5">
+          <div className="mb-x4 flex items-center gap-x3">
+            <Skeleton radius="16" width="56px" height="56px" className="shrink-0" />
+            <Skeleton radius="8" width="58%" height="26px" />
+          </div>
+
+          <div className="mb-x4 flex flex-col gap-x2">
+            <Skeleton radius="16" width="100%" height="58px" />
+            <Skeleton radius="16" width="100%" height="58px" />
+            <Skeleton radius="16" width="100%" height="58px" />
+          </div>
+
+          <Skeleton radius="16" width="100%" height="44px" className="mb-x4" />
+
+          <div className="mt-auto flex gap-x2 pt-x4">
+            <Skeleton radius="16" width="50%" height="52px" />
+            <Skeleton radius="16" width="50%" height="52px" />
+          </div>
+        </section>
+      </div>
     );
   }
 
@@ -174,10 +231,11 @@ export function AdventureShell() {
               type="submit"
               variant="brandSolid"
               size="large"
+              loading={loginMutation.isPending}
               disabled={loginMutation.isPending}
               className="w-full"
             >
-              {loginMutation.isPending ? t.login.submitting : t.login.submit}
+              {renderButtonContent(loginMutation.isPending, t.login.submit)}
             </ActionButton>
           </div>
         </form>
@@ -189,8 +247,14 @@ export function AdventureShell() {
     return (
       <section className="my-auto rounded-r4 border border-stroke-neutral-muted bg-bg-layer-default p-x5">
         <p className="mb-x4 t4-bold text-fg-neutral">{t.error.title}</p>
-        <ActionButton variant="brandSolid" size="medium" onClick={() => adventureQuery.refetch()}>
-          {t.error.retry}
+        <ActionButton
+          variant="brandSolid"
+          size="medium"
+          loading={adventureQuery.isFetching}
+          disabled={adventureQuery.isFetching}
+          onClick={() => adventureQuery.refetch()}
+        >
+          {renderButtonContent(adventureQuery.isFetching, t.error.retry)}
         </ActionButton>
       </section>
     );
@@ -214,9 +278,20 @@ export function AdventureShell() {
               type="button"
               disabled={isMutating}
               onClick={handleGoBack}
-              className="t2-regular text-fg-neutral-subtle underline"
+              className="inline-flex items-center gap-x1 t2-regular text-fg-neutral-subtle underline"
             >
-              {t.guide.prevStep}
+              {goBackMutation.isPending && (
+                <ProgressCircle.Root
+                  size="inherit"
+                  tone="neutral"
+                  style={INLINE_SPINNER_STYLE}
+                  aria-hidden="true"
+                >
+                  <ProgressCircle.Track />
+                  <ProgressCircle.Range />
+                </ProgressCircle.Root>
+              )}
+              <span>{t.guide.prevStep}</span>
             </button>
           )}
         </div>
@@ -341,27 +416,39 @@ export function AdventureShell() {
                 <ActionButton
                   variant="brandSolid"
                   size="small"
+                  loading={
+                    revealHintMutation.isPending && revealHintMutation.variables?.mode === "next"
+                  }
                   disabled={isMutating}
                   onClick={() =>
                     revealHintMutation.mutate({ mode: "next", topicId: activeTopic.id })
                   }
                 >
-                  {activeTopic.nextHintLevel === 1
-                    ? t.guide.nextHint1
-                    : activeTopic.nextHintLevel === 2
-                      ? t.guide.nextHint2
-                      : t.guide.showSolution}
+                  {renderButtonContent(
+                    revealHintMutation.isPending && revealHintMutation.variables?.mode === "next",
+                    activeTopic.nextHintLevel === 1
+                      ? t.guide.nextHint1
+                      : activeTopic.nextHintLevel === 2
+                        ? t.guide.nextHint2
+                        : t.guide.showSolution,
+                  )}
                 </ActionButton>
                 {activeTopic.nextHintLevel < 3 && (
                   <ActionButton
                     variant="neutralWeak"
                     size="small"
+                    loading={
+                      revealHintMutation.isPending && revealHintMutation.variables?.mode === "all"
+                    }
                     disabled={isMutating}
                     onClick={() =>
                       revealHintMutation.mutate({ mode: "all", topicId: activeTopic.id })
                     }
                   >
-                    {t.guide.solveNow}
+                    {renderButtonContent(
+                      revealHintMutation.isPending && revealHintMutation.variables?.mode === "all",
+                      t.guide.solveNow,
+                    )}
                   </ActionButton>
                 )}
               </div>
@@ -384,37 +471,59 @@ export function AdventureShell() {
                   </ActionButton>
                 )}
               </div>
-              {nextChoices.map((choice) => (
-                <button
-                  key={choice.id}
-                  type="button"
-                  disabled={isMutating}
-                  onClick={() => handleSelectNext(choice.id)}
-                  className="flex items-center gap-x3 rounded-r3 border border-stroke-neutral-muted bg-bg-layer-default p-x3 text-left"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={choice.icon}
-                    alt=""
-                    className="h-11 w-11 shrink-0 rounded-r2 object-cover"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <span
-                      className={
-                        choice.category === "safety"
-                          ? "t1-bold text-fg-warning-contrast"
-                          : choice.category === "utility"
-                            ? "t1-bold text-fg-informative"
-                            : "t1-bold text-fg-brand-contrast"
-                      }
-                    >
-                      {choice.badge}
-                    </span>
-                    <p className="t4-bold text-fg-neutral">{choice.title}</p>
-                    <p className="truncate t2-regular text-fg-neutral-muted">{choice.description}</p>
-                  </div>
-                </button>
-              ))}
+              {nextChoices.map((choice) => {
+                const isChoiceLoading =
+                  selectNextMutation.isPending && selectNextMutation.variables === choice.id;
+                return (
+                  <button
+                    key={choice.id}
+                    type="button"
+                    disabled={isMutating}
+                    aria-busy={isChoiceLoading}
+                    onClick={() => handleSelectNext(choice.id)}
+                    className={
+                      isChoiceLoading
+                        ? "flex items-center gap-x3 rounded-r3 border border-stroke-brand-solid bg-bg-brand-weak p-x3 text-left"
+                        : "flex items-center gap-x3 rounded-r3 border border-stroke-neutral-muted bg-bg-layer-default p-x3 text-left"
+                    }
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={choice.icon}
+                      alt=""
+                      className="h-11 w-11 shrink-0 rounded-r2 object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={
+                          choice.category === "safety"
+                            ? "t1-bold text-fg-warning-contrast"
+                            : choice.category === "utility"
+                              ? "t1-bold text-fg-informative"
+                              : "t1-bold text-fg-brand-contrast"
+                        }
+                      >
+                        {choice.badge}
+                      </span>
+                      <p className="t4-bold text-fg-neutral">{choice.title}</p>
+                      <p className="truncate t2-regular text-fg-neutral-muted">
+                        {choice.description}
+                      </p>
+                    </div>
+                    {isChoiceLoading && (
+                      <ProgressCircle.Root
+                        size="24"
+                        tone="brand"
+                        aria-hidden="true"
+                        className="shrink-0"
+                      >
+                        <ProgressCircle.Track />
+                        <ProgressCircle.Range />
+                      </ProgressCircle.Root>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           ) : (
             <div className="flex gap-x2">
@@ -433,10 +542,11 @@ export function AdventureShell() {
                   variant="brandSolid"
                   size="large"
                   className="flex-1"
+                  loading={selectNextMutation.isPending}
                   disabled={isMutating}
                   onClick={() => handleSelectNext(singleNext.id)}
                 >
-                  {t.guide.completeNext}
+                  {renderButtonContent(selectNextMutation.isPending, t.guide.completeNext)}
                 </ActionButton>
               ) : (
                 <p className="flex flex-1 items-center justify-center rounded-r3 bg-bg-neutral-muted px-x4 py-x3 t3-regular text-fg-neutral-muted">

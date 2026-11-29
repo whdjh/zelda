@@ -28,6 +28,11 @@
   --seed-color-bg-warning-weak: #fdf6e3;
 }
 
+:root[data-seed][data-seed-color-mode="light-only"] .seed-progress-circle__root--tone_brand {
+  --track-color: var(--seed-color-stroke-brand-weak);
+  --range-color: var(--seed-color-bg-brand-solid);
+}
+
 @layer base {
   body {
     margin: 0;
