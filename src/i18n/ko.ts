@@ -26,6 +26,7 @@ export const ko = {
     referenceLabel: "GameWith 공략 ↗",
     openHint: "힌트 보기",
     closeHint: "힌트 닫기",
+    chooseHintTopic: "어디서 막혔나요?",
     nextHint1: "힌트 1 보기",
     nextHint2: "힌트 2 보기",
     showSolution: "해법 보기",

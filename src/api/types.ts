@@ -13,6 +13,16 @@ export interface RevealedHintView {
   isSolution: boolean;
 }
 
+export interface HintTopicView {
+  id: string;
+  label: string;
+  question: string;
+  totalHints: number;
+  revealedHints: RevealedHintView[];
+  hasMoreHints: boolean;
+  nextHintLevel: 1 | 2 | 3 | null;
+}
+
 export interface ChoiceCardView {
   id: CardId;
   category: CardCategory;
@@ -31,11 +41,7 @@ export interface AdventureView {
     title: string;
     steps: readonly string[];
     referenceUrl: string;
-    hintQuestion: string;
-    totalHints: number;
-    revealedHints: RevealedHintView[];
-    hasMoreHints: boolean;
-    nextHintLevel: 1 | 2 | 3 | null;
+    hintTopics: HintTopicView[];
   };
   nextChoices: ChoiceCardView[];
   canGoBack: boolean;
@@ -58,6 +64,7 @@ export interface GoBackRequest {
 export interface RevealHintRequest {
   adventureId: string;
   mode: HintRevealMode;
+  topicId?: string;
 }
 
 export type ApiErrorCode = AdventureIdErrorCode | "invalid_request" | "network_error";

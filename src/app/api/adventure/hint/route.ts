@@ -20,10 +20,17 @@ export async function POST(request: NextRequest) {
   const checked = validateAdventureId(body.adventureId ?? "");
   if (!checked.ok) return apiFail(checked.code, 400);
   if (body.mode !== "next" && body.mode !== "all") return apiFail("invalid_request", 400);
+  if (
+    body.topicId !== undefined &&
+    (typeof body.topicId !== "string" || body.topicId.trim().length === 0 || body.topicId.length > 64)
+  ) {
+    return apiFail("invalid_request", 400);
+  }
+  const topicId = body.topicId?.trim();
 
   const catalog = await readAdventureCatalog("oot");
   const current = await readAdventureState(checked.value, catalog);
-  const next = applyRevealHint(current, body.mode, catalog);
+  const next = applyRevealHint(current, body.mode, catalog, topicId);
   await writeAdventureState(checked.value, next, catalog);
 
   return apiOk<AdventurePayload>({

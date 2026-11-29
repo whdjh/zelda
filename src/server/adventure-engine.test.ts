@@ -20,20 +20,50 @@ test("서버 엔진: 미공개 힌트는 뷰모델에 포함되지 않는다", (
   const initial = createInitialState();
   const view0 = buildAdventureView(initial);
   assert.equal(view0.card.id, "kokiri-gear");
-  assert.equal(view0.card.revealedHints.length, 0);
-  assert.equal(view0.card.nextHintLevel, 1);
+  assert.equal(view0.card.hintTopics.length, 1);
+  assert.equal(view0.card.hintTopics[0]?.revealedHints.length, 0);
+  assert.equal(view0.card.hintTopics[0]?.nextHintLevel, 1);
 
   const after1 = applyRevealHint(initial, "next");
   const view1 = buildAdventureView(after1);
-  assert.equal(view1.card.revealedHints.length, 1);
-  assert.equal(view1.card.revealedHints[0]?.isSolution, false);
-  assert.equal(view1.card.nextHintLevel, 2);
+  assert.equal(view1.card.hintTopics[0]?.revealedHints.length, 1);
+  assert.equal(view1.card.hintTopics[0]?.revealedHints[0]?.isSolution, false);
+  assert.equal(view1.card.hintTopics[0]?.nextHintLevel, 2);
 
   const afterAll = applyRevealHint(after1, "all");
   const viewAll = buildAdventureView(afterAll);
-  assert.equal(viewAll.card.revealedHints.length, 3);
-  assert.equal(viewAll.card.revealedHints[2]?.isSolution, true);
-  assert.equal(viewAll.card.hasMoreHints, false);
+  assert.equal(viewAll.card.hintTopics[0]?.revealedHints.length, 3);
+  assert.equal(viewAll.card.hintTopics[0]?.revealedHints[2]?.isSolution, true);
+  assert.equal(viewAll.card.hintTopics[0]?.hasMoreHints, false);
+});
+
+test("서버 엔진: 멀티 힌트 카드는 선택한 주제만 단계적으로 공개된다", () => {
+  const deku = applySelectNext(createInitialState(), "deku-tree");
+  const view0 = buildAdventureView(deku);
+  assert.deepEqual(
+    view0.card.hintTopics.map((topic) => topic.id),
+    ["big-skulltula", "floor-web", "b1-gimmick", "deku-scrubs", "boss-gohma"],
+  );
+  assert.equal(
+    view0.card.hintTopics.every((topic) => topic.revealedHints.length === 0),
+    true,
+  );
+
+  const afterSpider1 = applyRevealHint(deku, "next", undefined, "big-skulltula");
+  const afterGohmaAll = applyRevealHint(afterSpider1, "all", undefined, "boss-gohma");
+  const afterInvalidTopic = applyRevealHint(afterGohmaAll, "all", undefined, "unknown-topic");
+  assert.deepEqual(afterInvalidTopic.revealedHints, afterGohmaAll.revealedHints);
+
+  const view = buildAdventureView(afterInvalidTopic);
+  const spiderTopic = view.card.hintTopics.find((topic) => topic.id === "big-skulltula");
+  const webTopic = view.card.hintTopics.find((topic) => topic.id === "floor-web");
+  const gohmaTopic = view.card.hintTopics.find((topic) => topic.id === "boss-gohma");
+
+  assert.equal(spiderTopic?.revealedHints.length, 1);
+  assert.equal(spiderTopic?.nextHintLevel, 2);
+  assert.equal(webTopic?.revealedHints.length, 0);
+  assert.equal(gohmaTopic?.revealedHints.length, 3);
+  assert.equal(gohmaTopic?.hasMoreHints, false);
 });
 
 test("서버 엔진: 선형 해금 및 이전 카드 복귀 시 완료 상태가 복원된다", () => {
@@ -113,8 +143,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         icon: "/assets/zelda/adventure-emblem.png",
         steps: ["출발"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563310",
-        hintQuestion: "",
-        hints: [],
+        hintTopics: [],
         requiresFlags: [],
         grantsFlags: ["open"],
         priority: 100,
@@ -129,8 +158,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         icon: "/assets/zelda/sword-shield.png",
         steps: ["폭탄 확보"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563393",
-        hintQuestion: "",
-        hints: [],
+        hintTopics: [],
         requiresFlags: ["open"],
         grantsFlags: ["bombs"],
         priority: 60,
@@ -145,8 +173,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         icon: "/assets/zelda/ocarina.png",
         steps: ["사격장"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563310",
-        hintQuestion: "",
-        hints: [],
+        hintTopics: [],
         requiresFlags: ["open"],
         grantsFlags: [],
         priority: 40,
@@ -161,8 +188,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         icon: "/assets/zelda/fairy-bottle.png",
         steps: ["회전베기 획득"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563324",
-        hintQuestion: "",
-        hints: [],
+        hintTopics: [],
         requiresFlags: ["open"],
         grantsFlags: ["magic"],
         priority: 95,
@@ -177,8 +203,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         icon: "/assets/zelda/ocarina.png",
         steps: ["말 호출 노래"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563310",
-        hintQuestion: "",
-        hints: [],
+        hintTopics: [],
         requiresFlags: ["open"],
         grantsFlags: ["epona"],
         priority: 70,

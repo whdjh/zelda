@@ -19,6 +19,7 @@ import {
   type AdventureCatalog,
   type CatalogCard,
   type CatalogHint,
+  type CatalogHintTopic,
 } from "@/server/oot-catalog";
 
 // Supabase 테이블 미생성/오프라인 로컬 개발 시 서버 메모리 폴백
@@ -46,12 +47,33 @@ function buildCatalogFromRows(
 ): AdventureCatalog | null {
   if (!cardRows.length) return null;
 
-  const hintsByCard = new Map<string, CatalogHint[]>();
+  const topicsByCard = new Map<
+    string,
+    Map<string, { label: string; question: string; sortOrder: number; hints: CatalogHint[] }>
+  >();
+
   for (const row of hintRows) {
     if (!isValidLevel(row.level)) continue;
-    const list = hintsByCard.get(row.card_id) ?? [];
-    list.push({ id: row.hint_id, level: row.level, text: row.text });
-    hintsByCard.set(row.card_id, list);
+    const topicId = (row.topic_id ?? "default").trim() || "default";
+    let cardTopics = topicsByCard.get(row.card_id);
+    if (!cardTopics) {
+      cardTopics = new Map();
+      topicsByCard.set(row.card_id, cardTopics);
+    }
+    let topic = cardTopics.get(topicId);
+    if (!topic) {
+      topic = {
+        label: (row.topic_label ?? "").trim(),
+        question: (row.topic_question ?? "").trim(),
+        sortOrder: typeof row.topic_order === "number" ? row.topic_order : 0,
+        hints: [],
+      };
+      cardTopics.set(topicId, topic);
+    } else {
+      if (!topic.label && row.topic_label) topic.label = row.topic_label.trim();
+      if (!topic.question && row.topic_question) topic.question = row.topic_question.trim();
+    }
+    topic.hints.push({ id: row.hint_id, level: row.level, text: row.text });
   }
 
   const cards: Record<string, CatalogCard> = {};
@@ -61,7 +83,19 @@ function buildCatalogFromRows(
     if (row.is_initial && !initialCardId) {
       initialCardId = row.card_id;
     }
-    const hints = (hintsByCard.get(row.card_id) ?? []).sort((a, b) => a.level - b.level);
+    const rawTopics = topicsByCard.get(row.card_id);
+    const hintTopics: CatalogHintTopic[] = rawTopics
+      ? [...rawTopics.entries()]
+          .map(([id, topic]) => ({
+            id,
+            label: topic.label || row.title,
+            question: topic.question || row.hint_question || "",
+            sortOrder: topic.sortOrder,
+            hints: topic.hints.sort((a, b) => a.level - b.level),
+          }))
+          .sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id))
+      : [];
+
     cards[row.card_id] = {
       id: row.card_id,
       category: normalizeCategory(row.category),
@@ -70,8 +104,7 @@ function buildCatalogFromRows(
       icon: row.icon,
       steps: normalizeStringArray(row.steps),
       referenceUrl: row.reference_url,
-      hintQuestion: row.hint_question ?? "",
-      hints,
+      hintTopics,
       requiresFlags: normalizeStringArray(row.requires_flags),
       grantsFlags: normalizeStringArray(row.grants_flags),
       priority: typeof row.priority === "number" ? row.priority : 50,
@@ -104,8 +137,9 @@ export async function readAdventureCatalog(gameId: GameId = "oot"): Promise<Adve
       .order("sort_order", { ascending: true }),
     supabase
       .from(HINTS_TABLE)
-      .select("game_id, hint_id, card_id, level, text")
+      .select("game_id, hint_id, card_id, topic_id, topic_label, topic_question, topic_order, level, text")
       .eq("game_id", gameId)
+      .order("topic_order", { ascending: true })
       .order("level", { ascending: true }),
   ]);
 

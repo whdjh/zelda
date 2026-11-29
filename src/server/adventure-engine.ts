@@ -5,6 +5,7 @@ import type {
   ChoiceCardView,
   GameId,
   HintRevealMode,
+  HintTopicView,
   RevealedHintView,
 } from "../api/types.ts";
 import {
@@ -176,10 +177,15 @@ export function applyRevealHint(
   state: AdventureState,
   mode: HintRevealMode,
   catalog: AdventureCatalog = DEFAULT_OOT_CATALOG,
+  topicId?: string,
 ): AdventureState {
   const current = catalog.cards[state.currentCardId];
-  if (!current || !current.hints.length) return state;
-  const hintIds = current.hints.map((hint) => hint.id);
+  if (!current || !current.hintTopics.length) return state;
+  const targetTopic = topicId
+    ? current.hintTopics.find((topic) => topic.id === topicId)
+    : current.hintTopics[0];
+  if (!targetTopic || !targetTopic.hints.length) return state;
+  const hintIds = targetTopic.hints.map((hint) => hint.id);
   if (mode === "all") {
     return {
       ...state,
@@ -201,20 +207,34 @@ export function buildAdventureView(
   const t = getMessages();
   const card = catalog.cards[state.currentCardId] ?? catalog.cards[catalog.initialCardId];
 
-  const revealedHints: RevealedHintView[] = card.hints
-    .filter((hint) => state.revealedHints.includes(hint.id))
-    .map((hint) => ({
-      id: hint.id,
-      level: hint.level,
-      label: t.guide.hintLevels[hint.level],
-      text: hint.text,
-      isSolution: hint.level === 3,
-    }));
+  const hintTopics: HintTopicView[] = [...card.hintTopics]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((topic) => {
+      const revealedHints: RevealedHintView[] = topic.hints
+        .filter((hint) => state.revealedHints.includes(hint.id))
+        .map((hint) => ({
+          id: hint.id,
+          level: hint.level,
+          label: t.guide.hintLevels[hint.level],
+          text: hint.text,
+          isSolution: hint.level === 3,
+        }));
 
-  const hasMoreHints = revealedHints.length < card.hints.length;
-  const nextHintLevel = hasMoreHints
-    ? (card.hints.find((hint) => !state.revealedHints.includes(hint.id))?.level ?? null)
-    : null;
+      const hasMoreHints = revealedHints.length < topic.hints.length;
+      const nextHintLevel = hasMoreHints
+        ? (topic.hints.find((hint) => !state.revealedHints.includes(hint.id))?.level ?? null)
+        : null;
+
+      return {
+        id: topic.id,
+        label: topic.label,
+        question: topic.question,
+        totalHints: topic.hints.length,
+        revealedHints,
+        hasMoreHints,
+        nextHintLevel,
+      };
+    });
 
   const nextChoices: ChoiceCardView[] = selectRecommendedNextCards(state, catalog).map(
     (nextCard) => ({
@@ -236,11 +256,7 @@ export function buildAdventureView(
       title: card.title,
       steps: card.steps,
       referenceUrl: card.referenceUrl,
-      hintQuestion: card.hintQuestion,
-      totalHints: card.hints.length,
-      revealedHints,
-      hasMoreHints,
-      nextHintLevel,
+      hintTopics,
     },
     nextChoices,
     canGoBack: state.selectedHistory.length > 0,

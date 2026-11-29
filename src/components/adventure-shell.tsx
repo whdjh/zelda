@@ -52,6 +52,7 @@ export function AdventureShell() {
   const [input, setInput] = useState("");
   const [errorCode, setErrorCode] = useState<ApiErrorCode | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
+  const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
 
   const adventureQuery = useAdventureQuery(adventureId);
@@ -86,6 +87,7 @@ export function AdventureShell() {
       onSuccess: (payload) => {
         saveStoredAdventure(payload.adventureId);
         setHintOpen(false);
+        setSelectedTopicId(null);
         setInput("");
         window.dispatchEvent(new Event(LOCAL_EVENT));
       },
@@ -99,19 +101,26 @@ export function AdventureShell() {
     clearStoredAdventure();
     setAccountSheetOpen(false);
     setHintOpen(false);
+    setSelectedTopicId(null);
     setErrorCode(null);
     window.dispatchEvent(new Event(LOCAL_EVENT));
   }
 
   function handleSelectNext(nextCardId: string) {
     selectNextMutation.mutate(nextCardId, {
-      onSuccess: () => setHintOpen(false),
+      onSuccess: () => {
+        setHintOpen(false);
+        setSelectedTopicId(null);
+      },
     });
   }
 
   function handleGoBack() {
     goBackMutation.mutate(undefined, {
-      onSuccess: () => setHintOpen(false),
+      onSuccess: () => {
+        setHintOpen(false);
+        setSelectedTopicId(null);
+      },
     });
   }
 
@@ -189,6 +198,9 @@ export function AdventureShell() {
 
   const { card, nextChoices, canGoBack } = adventureQuery.data.view;
   const singleNext = nextChoices.length === 1 ? nextChoices[0] : undefined;
+  const activeTopic =
+    card.hintTopics.find((topic) => topic.id === selectedTopicId) ?? card.hintTopics[0] ?? null;
+  const hasHints = card.hintTopics.length > 0;
 
   return (
     <div className="flex flex-1 flex-col gap-x3">
@@ -256,8 +268,38 @@ export function AdventureShell() {
           <span>{t.guide.referenceLabel}</span>
         </a>
 
-        {card.totalHints > 0 && hintOpen && (
+        {activeTopic && hintOpen && (
           <div className="mb-x4 rounded-r3 border border-stroke-neutral-muted bg-bg-neutral-muted p-x4">
+            {card.hintTopics.length > 1 && (
+              <div className="mb-x3">
+                <p className="mb-x2 t2-bold text-fg-neutral-muted">{t.guide.chooseHintTopic}</p>
+                <div
+                  role="group"
+                  aria-label={t.guide.chooseHintTopic}
+                  className="flex flex-wrap gap-x2"
+                >
+                  {card.hintTopics.map((topic) => {
+                    const isSelected = topic.id === activeTopic.id;
+                    return (
+                      <button
+                        key={topic.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedTopicId(topic.id)}
+                        className={
+                          isSelected
+                            ? "min-h-9 rounded-full border border-stroke-brand-solid bg-bg-brand-weak px-x3 py-x1 t2-bold text-fg-brand-contrast"
+                            : "min-h-9 rounded-full border border-stroke-neutral-muted bg-bg-layer-default px-x3 py-x1 t2-regular text-fg-neutral-muted"
+                        }
+                      >
+                        {topic.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="mb-x3 flex items-center gap-x2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -265,12 +307,12 @@ export function AdventureShell() {
                 alt=""
                 className="h-8 w-8 shrink-0 rounded-r2 object-cover"
               />
-              <p className="t3-bold text-fg-neutral">{card.hintQuestion}</p>
+              <p className="t3-bold text-fg-neutral">{activeTopic.question}</p>
             </div>
 
-            {card.revealedHints.length > 0 && (
+            {activeTopic.revealedHints.length > 0 && (
               <ol className="mb-x3 flex flex-col gap-x2" aria-live="polite">
-                {card.revealedHints.map((hint) => (
+                {activeTopic.revealedHints.map((hint) => (
                   <li
                     key={hint.id}
                     className={
@@ -294,26 +336,30 @@ export function AdventureShell() {
               </ol>
             )}
 
-            {card.hasMoreHints && card.nextHintLevel && (
+            {activeTopic.hasMoreHints && activeTopic.nextHintLevel && (
               <div className="flex flex-wrap gap-x2">
                 <ActionButton
                   variant="brandSolid"
                   size="small"
                   disabled={isMutating}
-                  onClick={() => revealHintMutation.mutate("next")}
+                  onClick={() =>
+                    revealHintMutation.mutate({ mode: "next", topicId: activeTopic.id })
+                  }
                 >
-                  {card.nextHintLevel === 1
+                  {activeTopic.nextHintLevel === 1
                     ? t.guide.nextHint1
-                    : card.nextHintLevel === 2
+                    : activeTopic.nextHintLevel === 2
                       ? t.guide.nextHint2
                       : t.guide.showSolution}
                 </ActionButton>
-                {card.nextHintLevel < 3 && (
+                {activeTopic.nextHintLevel < 3 && (
                   <ActionButton
                     variant="neutralWeak"
                     size="small"
                     disabled={isMutating}
-                    onClick={() => revealHintMutation.mutate("all")}
+                    onClick={() =>
+                      revealHintMutation.mutate({ mode: "all", topicId: activeTopic.id })
+                    }
                   >
                     {t.guide.solveNow}
                   </ActionButton>
@@ -328,7 +374,7 @@ export function AdventureShell() {
             <div className="flex flex-col gap-x2">
               <div className="flex items-center justify-between gap-x2">
                 <p className="t3-bold text-fg-neutral">{t.guide.chooseBranchTitle}</p>
-                {card.totalHints > 0 && (
+                {hasHints && (
                   <ActionButton
                     variant="neutralWeak"
                     size="small"
@@ -372,7 +418,7 @@ export function AdventureShell() {
             </div>
           ) : (
             <div className="flex gap-x2">
-              {card.totalHints > 0 && (
+              {hasHints && (
                 <ActionButton
                   variant="neutralWeak"
                   size="large"

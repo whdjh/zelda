@@ -37,6 +37,10 @@ export interface HintRow {
   game_id: string;
   hint_id: string;
   card_id: string;
+  topic_id?: string | null;
+  topic_label?: string | null;
+  topic_question?: string | null;
+  topic_order?: number | null;
   level: 1 | 2 | 3;
   text: string;
 }

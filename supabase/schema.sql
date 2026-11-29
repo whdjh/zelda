@@ -32,7 +32,6 @@ create table if not exists public.zhp_cards (
   grants_flags jsonb not null default '[]'::jsonb,
   priority integer not null default 50,
   boost_when_flags jsonb not null default '[]'::jsonb,
-  next_card_ids jsonb not null default '[]'::jsonb,
   sort_order integer not null default 0,
   updated_at timestamptz not null default now(),
   primary key (game_id, card_id)
@@ -43,22 +42,38 @@ alter table public.zhp_cards
   add column if not exists requires_flags jsonb not null default '[]'::jsonb,
   add column if not exists grants_flags jsonb not null default '[]'::jsonb,
   add column if not exists priority integer not null default 50,
-  add column if not exists boost_when_flags jsonb not null default '[]'::jsonb;
+  add column if not exists boost_when_flags jsonb not null default '[]'::jsonb,
+  drop column if exists next_card_ids;
 
--- 3) 3단계 퍼즐 힌트 원본 (관찰=1, 단서=2, 해법=3)
+-- 3) 3단계 퍼즐 힌트 원본 (한 카드 내 복수 주제 지원 · 관찰=1, 단서=2, 해법=3)
 create table if not exists public.zhp_hints (
   game_id text not null default 'oot',
   hint_id text not null,
   card_id text not null,
+  topic_id text not null default 'default',
+  topic_label text not null default '',
+  topic_question text not null default '',
+  topic_order integer not null default 0,
   level smallint not null check (level between 1 and 3),
   text text not null,
   updated_at timestamptz not null default now(),
   primary key (game_id, hint_id),
-  unique (game_id, card_id, level),
   foreign key (game_id, card_id)
     references public.zhp_cards (game_id, card_id)
     on delete cascade
 );
+
+alter table public.zhp_hints
+  add column if not exists topic_id text not null default 'default',
+  add column if not exists topic_label text not null default '',
+  add column if not exists topic_question text not null default '',
+  add column if not exists topic_order integer not null default 0;
+
+alter table public.zhp_hints
+  drop constraint if exists zhp_hints_game_id_card_id_level_key;
+
+create unique index if not exists zhp_hints_card_topic_level_uidx
+  on public.zhp_hints (game_id, card_id, topic_id, level);
 
 -- RLS: 진행도는 개인정보 없는 간편 모험 아이디 전용, 카드·힌트는 읽기 전용
 grant usage on schema public to anon, authenticated;
@@ -106,7 +121,7 @@ create policy "zhp_allow_read_hints"
   to anon, authenticated
   using (true);
 
--- 초기 시드 데이터: 시간의 오카리나 (Switch 2 리메이크 · 안 A · 풀 추천 모델)
+-- 초기 시드 데이터: 시간의 오카리나 (Switch 2 리메이크 · 1·2단계 실플레이 검증 완료)
 insert into public.zhp_cards (
   game_id,
   card_id,
@@ -149,9 +164,9 @@ insert into public.zhp_cards (
     '2단계',
     '데크나무님 속',
     '/assets/zelda/adventure-emblem.png',
-    '["동쪽 길목을 지나 데크나무 안으로 들어가 요정의 새총을 확보합니다.","거미줄을 뚫고 지하로 내려가 보스를 쓰러뜨린 뒤 코키리의 에메랄드를 얻습니다."]'::jsonb,
+    '["2층에서 데크 너츠 탄을 방패로 튕긴 뒤 직접 공격해 지나가고, 요정의 새총(R 선택 · ZR 조준·발사)을 챙겨 3층으로 오릅니다.","3층 꼭대기 점프대에서 1층 중앙 거미줄을 뚫고 지하로 내려갑니다. 이후 나오는 거미줄은 데크의 가지에 불을 옮겨 태워 지나갑니다.","지하 1층 불·물길 기믹과 지하 2층 데크 너츠 3마리를 통과해 보스 갑각기생수 고마를 쓰러뜨리고, 생명의 그릇과 코키리 비취를 얻습니다."]'::jsonb,
     'https://gamewith.jp/zelda-tokino-ocarina/563395',
-    '1층 중앙 거미줄을 못 뚫고 막혔어요.',
+    '데크나무님 속 퍼즐·보스 공략이 막혔어요.',
     '["kokiri-gear-done"]'::jsonb,
     '["deku-tree-done","fairy-ocarina"]'::jsonb,
     95,
@@ -242,24 +257,61 @@ on conflict (game_id, card_id) do update set
   sort_order = excluded.sort_order,
   updated_at = now();
 
-insert into public.zhp_hints (game_id, hint_id, card_id, level, text) values
-  ('oot', 'kokiri-gear-1', 'kokiri-gear', 1, '연습소 훈련을 끝까지 마치면 검이 있는 곳을 알려줘요. 방패는 상점 진열대를 확인해 보세요.'),
-  ('oot', 'kokiri-gear-2', 'kokiri-gear', 2, '연습소 벽의 좁은 구멍 너머에서 바위가 굴러다녀요. 바위가 막 지나간 뒤가 움직일 타이밍이고, 중간에 숨을 곳도 있어요. 40루피는 풀과 항아리만으로도 금방 모여요.'),
-  ('oot', 'kokiri-gear-3', 'kokiri-gear', 3, '바위가 지나가면 반시계 방향으로 돌아 사다리를 오르고, 점프해서 가운데 언덕의 상자를 열면 검이에요. 방패는 상점에서 사면 바로 장착됩니다.'),
-  ('oot', 'deku-tree-1', 'deku-tree', 1, '중앙 1층 바닥 거미줄을 더 높은 층에서 내려다보세요.'),
-  ('oot', 'deku-tree-2', 'deku-tree', 2, '2층에서 뛰어내리면 튕겨 올라와요. 더 높은 3층 난간까지 올라가야 합니다.'),
-  ('oot', 'deku-tree-3', 'deku-tree', 3, '3층 난간에서 1층 거미줄 정중앙을 향해 뛰어내리면 거미줄을 뚫고 지하로 내려갑니다.'),
-  ('oot', 'hyrule-castle-1', 'hyrule-castle', 1, '닫힌 성문 앞에서 말론이 서 있는 쪽 벽면을 살펴보세요.'),
-  ('oot', 'hyrule-castle-2', 'hyrule-castle', 2, '담쟁이덩굴을 타고 성문 위로 올라가면 반대편 사다리로 내려갈 수 있어요.'),
-  ('oot', 'hyrule-castle-3', 'hyrule-castle', 3, '말론 옆 담쟁이덩굴로 성문을 넘은 뒤, 부화한 꼬꼬로 해자 옆 타론을 깨우고 상자를 밀어 배수구로 들어가세요.'),
-  ('oot', 'kakariko-prep-1', 'kakariko-prep', 1, '묘지에서는 낮과 밤에 할 수 있는 행동이 달라요. 민가 침대로도 밤을 만들 수 있습니다.'),
-  ('oot', 'kakariko-prep-2', 'kakariko-prep', 2, '방패가 숨겨진 비석은 밤에만 당길 수 있고, 왕가의 무덤 앞 바닥에는 트라이포스 문양이 있어요.'),
-  ('oot', 'kakariko-prep-3', 'kakariko-prep', 3, '밤에 꽃이 놓인 비석 뒤에서 당겨 방패를 챙기고, 가장 안쪽 왕가의 무덤 문양 위에서 젤다의 자장가를 연주하세요.'),
-  ('oot', 'songs-route-1', 'songs-route', 1, '갈림길 통로 입구에 가까이 서서 배경 음악 소리가 커지는지 들어보세요.'),
-  ('oot', 'songs-route-2', 'songs-route', 2, '음악 소리가 또렷하게 커지는 통로가 다음 정답 방향이에요.'),
-  ('oot', 'songs-route-3', 'songs-route', 3, '미혹의 숲 입구에서 오른쪽 → 왼쪽 → 오른쪽 → 왼쪽 → 직진 → 왼쪽 → 오른쪽 순서로 가면 숲의 성역에 도착합니다.')
+insert into public.zhp_hints (
+  game_id,
+  hint_id,
+  card_id,
+  topic_id,
+  topic_label,
+  topic_question,
+  topic_order,
+  level,
+  text
+) values
+  -- 1단계: 출발 장비 확보
+  ('oot', 'kokiri-gear-1', 'kokiri-gear', 'default', '검과 방패', '검과 방패를 어디서 얻는지 모르겠어요.', 10, 1, '연습소 훈련을 끝까지 마치면 검이 있는 곳을 알려줘요. 방패는 상점 진열대를 확인해 보세요.'),
+  ('oot', 'kokiri-gear-2', 'kokiri-gear', 'default', '검과 방패', '검과 방패를 어디서 얻는지 모르겠어요.', 10, 2, '연습소 벽의 좁은 구멍 너머에서 바위가 굴러다녀요. 바위가 막 지나간 뒤가 움직일 타이밍이고, 중간에 숨을 곳도 있어요. 40루피는 풀과 항아리만으로도 금방 모여요.'),
+  ('oot', 'kokiri-gear-3', 'kokiri-gear', 'default', '검과 방패', '검과 방패를 어디서 얻는지 모르겠어요.', 10, 3, '바위가 지나가면 반시계 방향으로 돌아 사다리를 오르고, 점프해서 가운데 언덕의 상자를 열면 검이에요. 방패는 상점에서 사면 바로 장착됩니다.'),
+
+  -- 2단계: 데크나무님 속 (주제 5개)
+  ('oot', 'deku-tree-spider-1', 'deku-tree', 'big-skulltula', '큰 거미', '3층의 큰 거미(빅 스탈튤라)가 칼로 때려도 안 죽어요.', 10, 1, '앞쪽 등껍질은 단단해서 정면 공격이 튕겨 나요. 가까이 갔을 때 거미가 몸을 돌리는 움직임을 잘 살펴보세요.'),
+  ('oot', 'deku-tree-spider-2', 'deku-tree', 'big-skulltula', '큰 거미', '3층의 큰 거미(빅 스탈튤라)가 칼로 때려도 안 죽어요.', 10, 2, '가까이 다가가면 회전하면서 잠시 부드러운 배 쪽이 드러나요. 딱 그 순간이 약점이에요.'),
+  ('oot', 'deku-tree-spider-3', 'deku-tree', 'big-skulltula', '큰 거미', '3층의 큰 거미(빅 스탈튤라)가 칼로 때려도 안 죽어요.', 10, 3, '가까이 접근해 회전을 유도한 뒤, 파란 배가 보일 때 주목 상태에서 점프 베기로 노리면 한 번에 처치할 수 있어요.'),
+
+  ('oot', 'deku-tree-1', 'deku-tree', 'floor-web', '1층 거미줄', '1층 중앙 바닥 거미줄을 못 뚫고 막혔어요.', 20, 1, '바닥 거미줄은 그냥 밟아서는 뚫리지 않아요. 더 높은 층에서 중앙을 내려다보세요.'),
+  ('oot', 'deku-tree-2', 'deku-tree', 'floor-web', '1층 거미줄', '1층 중앙 바닥 거미줄을 못 뚫고 막혔어요.', 20, 2, '2층 높이에서는 뛰어내려도 튕겨 올라와요. 3층까지 올라가야 충분히 힘을 실어 떨어질 수 있어요.'),
+  ('oot', 'deku-tree-3', 'deku-tree', 'floor-web', '1층 거미줄', '1층 중앙 바닥 거미줄을 못 뚫고 막혔어요.', 20, 3, '3층 꼭대기 점프대에서 1층 거미줄 정중앙을 향해 뛰어내리면 뚫고 지하 1층으로 내려갑니다. 이후 만나는 거미줄은 불 붙인 데크의 가지로 태우세요.'),
+
+  ('oot', 'deku-tree-b1-1', 'deku-tree', 'b1-gimmick', '지하 불·물길', '지하 1층 거미줄과 물이 찬 방에서 진행이 막혔어요.', 30, 1, '지하에서는 불이 붙은 기둥, 데크의 가지, 그리고 물속 바닥과 옮길 수 있는 바위를 둘러보세요.'),
+  ('oot', 'deku-tree-b1-2', 'deku-tree', 'b1-gimmick', '지하 불·물길', '지하 1층 거미줄과 물이 찬 방에서 진행이 막혔어요.', 30, 2, '데크의 가지를 불기둥에 대면 불을 옮겨 거미줄이나 다른 기둥에 붙일 수 있어요. 물이 찬 방은 물속 바닥에 숨은 발판이 있어요.'),
+  ('oot', 'deku-tree-b1-3', 'deku-tree', 'b1-gimmick', '지하 불·물길', '지하 1층 거미줄과 물이 찬 방에서 진행이 막혔어요.', 30, 3, '불기둥에서 데크의 가지로 불을 옮겨 거미줄과 주변 기둥을 태우고, 물 방은 잠수해 왼쪽 바닥 발판을 눌러 물을 빼세요. 동쪽 위 언덕의 네모 바위를 떨어뜨리면 위아래 지름길이 열려 불을 다시 가져와 바닥 거미줄을 태울 수 있어요.'),
+
+  ('oot', 'deku-tree-scrubs-1', 'deku-tree', 'deku-scrubs', '데크 너츠 3마리', '지하 2층 데크 너츠 3마리를 잡아도 문이 안 열려요.', 40, 1, '무작정 먼저 보이는 녀석부터 잡으면 다시 숨어요. 앞서 지하 1층 데크 너츠가 알려준 숫자를 떠올려 보세요.'),
+  ('oot', 'deku-tree-scrubs-2', 'deku-tree', 'deku-scrubs', '데크 너츠 3마리', '지하 2층 데크 너츠 3마리를 잡아도 문이 안 열려요.', 40, 2, '지하 1층에서 얻은 숫자 힌트는 ''231''이에요. 왼쪽에서부터 차례를 세어 보세요.'),
+  ('oot', 'deku-tree-scrubs-3', 'deku-tree', 'deku-scrubs', '데크 너츠 3마리', '지하 2층 데크 너츠 3마리를 잡아도 문이 안 열려요.', 40, 3, '왼쪽부터 2번째 → 3번째 → 1번째 순서로 탄을 방패로 반사한 뒤, 튀어나온 데크 너츠를 직접 때리면 보스 방 문이 열립니다.'),
+
+  ('oot', 'deku-tree-gohma-1', 'deku-tree', 'boss-gohma', '보스 고마', '보스 갑각기생수 고마를 어떻게 쓰러뜨려야 할지 모르겠어요.', 50, 1, '평소에는 눈을 감싸고 있지만, 공격하기 직전에 눈 상태가 달라져요. 싸우다 위쪽으로 올라갈 때도 시선을 놓치지 마세요.'),
+  ('oot', 'deku-tree-gohma-2', 'deku-tree', 'boss-gohma', '보스 고마', '보스 갑각기생수 고마를 어떻게 쓰러뜨려야 할지 모르겠어요.', 50, 2, '공격 직전 눈의 방어가 풀릴 때 새총으로 맞추면 기절해요. 주목이 풀리며 천장에 붙었을 때도 새총으로 눈을 노릴 수 있어요.'),
+  ('oot', 'deku-tree-gohma-3', 'deku-tree', 'boss-gohma', '보스 고마', '보스 갑각기생수 고마를 어떻게 쓰러뜨려야 할지 모르겠어요.', 50, 3, '공격 직전 눈이 열릴 때 새총(R 선택 · ZR 발사)으로 맞춰 기절시킨 뒤 검으로 몰아치세요. 천장에 올라가면 눈을 조준해 쏴서 떨어뜨린 뒤 같은 패턴으로 마무리하면 됩니다.'),
+
+  -- 3단계 이후 (실플레이 검증 대기)
+  ('oot', 'hyrule-castle-1', 'hyrule-castle', 'default', '성문 잠입', '성문이 닫혀 있어서 안으로 못 들어가요.', 10, 1, '닫힌 성문 앞에서 말론이 서 있는 쪽 벽면을 살펴보세요.'),
+  ('oot', 'hyrule-castle-2', 'hyrule-castle', 'default', '성문 잠입', '성문이 닫혀 있어서 안으로 못 들어가요.', 10, 2, '담쟁이덩굴을 타고 성문 위로 올라가면 반대편 사다리로 내려갈 수 있어요.'),
+  ('oot', 'hyrule-castle-3', 'hyrule-castle', 'default', '성문 잠입', '성문이 닫혀 있어서 안으로 못 들어가요.', 10, 3, '말론 옆 담쟁이덩굴로 성문을 넘은 뒤, 부화한 꼬꼬로 해자 옆 타론을 깨우고 상자를 밀어 배수구로 들어가세요.'),
+
+  ('oot', 'kakariko-prep-1', 'kakariko-prep', 'default', '묘지·왕가의 무덤', '묘지 비석이 안 움직이거나 왕가의 무덤이 안 열려요.', 10, 1, '묘지에서는 낮과 밤에 할 수 있는 행동이 달라요. 민가 침대로도 밤을 만들 수 있습니다.'),
+  ('oot', 'kakariko-prep-2', 'kakariko-prep', 'default', '묘지·왕가의 무덤', '묘지 비석이 안 움직이거나 왕가의 무덤이 안 열려요.', 10, 2, '방패가 숨겨진 비석은 밤에만 당길 수 있고, 왕가의 무덤 앞 바닥에는 트라이포스 문양이 있어요.'),
+  ('oot', 'kakariko-prep-3', 'kakariko-prep', 'default', '묘지·왕가의 무덤', '묘지 비석이 안 움직이거나 왕가의 무덤이 안 열려요.', 10, 3, '밤에 꽃이 놓인 비석 뒤에서 당겨 방패를 챙기고, 가장 안쪽 왕가의 무덤 문양 위에서 젤다의 자장가를 연주하세요.'),
+
+  ('oot', 'songs-route-1', 'songs-route', 'default', '미혹의 숲', '미혹의 숲에서 자꾸 입구로 돌아와요.', 10, 1, '갈림길 통로 입구에 가까이 서서 배경 음악 소리가 커지는지 들어보세요.'),
+  ('oot', 'songs-route-2', 'songs-route', 'default', '미혹의 숲', '미혹의 숲에서 자꾸 입구로 돌아와요.', 10, 2, '음악 소리가 또렷하게 커지는 통로가 다음 정답 방향이에요.'),
+  ('oot', 'songs-route-3', 'songs-route', 'default', '미혹의 숲', '미혹의 숲에서 자꾸 입구로 돌아와요.', 10, 3, '미혹의 숲 입구에서 오른쪽 → 왼쪽 → 오른쪽 → 왼쪽 → 직진 → 왼쪽 → 오른쪽 순서로 가면 숲의 성역에 도착합니다.')
 on conflict (game_id, hint_id) do update set
   card_id = excluded.card_id,
+  topic_id = excluded.topic_id,
+  topic_label = excluded.topic_label,
+  topic_question = excluded.topic_question,
+  topic_order = excluded.topic_order,
   level = excluded.level,
   text = excluded.text,
   updated_at = now();

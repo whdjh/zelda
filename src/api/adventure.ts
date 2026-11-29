@@ -82,8 +82,8 @@ export function useGoBackCardMutation(adventureId: string | null | undefined) {
 export function useRevealHintMutation(adventureId: string | null | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (mode: HintRevealMode) =>
-      adventureApi.revealHint({ adventureId: adventureId!, mode }),
+    mutationFn: ({ mode, topicId }: { mode: HintRevealMode; topicId?: string }) =>
+      adventureApi.revealHint({ adventureId: adventureId!, mode, topicId }),
     onSuccess: (payload) => {
       queryClient.setQueryData(adventureKeys.detail(payload.adventureId), payload);
     },
