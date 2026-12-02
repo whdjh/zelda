@@ -22,47 +22,50 @@ interface AdventureAugmentPickerProps {
 const CARD_TONE: Record<
   CardCategory,
   {
-    stripe: string;
-    pedestal: string;
+    suit: string;
+    border: string;
+    artWindow: string;
     pill: string;
     selectedBg: string;
-    selectedCard: string;
+    selectedBorder: string;
     selectedPill: string;
   }
 > = {
   main: {
-    stripe: "bg-bg-brand-solid",
-    pedestal: "bg-bg-brand-weak border-stroke-brand-weak",
+    suit: "◆",
+    border: "border-stroke-brand-weak",
+    artWindow:
+      "bg-[radial-gradient(circle_at_50%_35%,#ffffff_0%,#ebf6f0_72%,#d6ede0_100%)] border-stroke-brand-weak",
     pill: "bg-bg-brand-weak text-fg-brand-contrast",
     selectedBg: "bg-bg-brand-weak",
-    selectedCard: "border-stroke-brand-solid bg-bg-brand-weak shadow-md sm:-translate-y-1",
+    selectedBorder: "border-stroke-brand-solid shadow-lg sm:-translate-y-1.5",
     selectedPill: "bg-bg-brand-solid text-fg-on-brand-solid",
   },
   safety: {
-    stripe: "bg-fg-warning",
-    pedestal: "bg-bg-warning-weak border-stroke-neutral-muted",
+    suit: "✦",
+    border: "border-[#e5cf94]",
+    artWindow:
+      "bg-[radial-gradient(circle_at_50%_35%,#ffffff_0%,#fdf6e3_72%,#f5e4b5_100%)] border-[#e5cf94]",
     pill: "bg-bg-warning-weak text-fg-warning-contrast",
     selectedBg: "bg-bg-warning-weak",
-    selectedCard: "border-fg-warning bg-bg-warning-weak shadow-md sm:-translate-y-1",
+    selectedBorder: "border-fg-warning shadow-lg sm:-translate-y-1.5",
     selectedPill: "bg-fg-warning text-fg-on-brand-solid",
   },
   utility: {
-    stripe: "bg-fg-informative",
-    pedestal: "bg-bg-informative-weak border-stroke-neutral-muted",
+    suit: "♪",
+    border: "border-[#bdd4f7]",
+    artWindow:
+      "bg-[radial-gradient(circle_at_50%_35%,#ffffff_0%,#edf4ff_72%,#d7e7ff_100%)] border-[#bdd4f7]",
     pill: "bg-bg-informative-weak text-fg-informative-contrast",
     selectedBg: "bg-bg-informative-weak",
-    selectedCard: "border-fg-informative bg-bg-informative-weak shadow-md sm:-translate-y-1",
+    selectedBorder: "border-fg-informative shadow-lg sm:-translate-y-1.5",
     selectedPill: "bg-fg-informative text-fg-on-brand-solid",
   },
 };
 
-const DEAL_DELAY_CLASSES = ["zhp-card-deal-0", "zhp-card-deal-1", "zhp-card-deal-2"] as const;
-const GATHER_CLASSES = [
-  "zhp-shuffle-gather-0",
-  "zhp-shuffle-gather-1",
-  "zhp-shuffle-gather-2",
-] as const;
-const FAN_CLASSES = ["zhp-shuffle-fan-0", "zhp-shuffle-fan-1", "zhp-shuffle-fan-2"] as const;
+const DEAL_CLASSES = ["zhp-deck-deal-0", "zhp-deck-deal-1", "zhp-deck-deal-2"] as const;
+const GATHER_CLASSES = ["zhp-deck-gather-0", "zhp-deck-gather-1", "zhp-deck-gather-2"] as const;
+const FAN_CLASSES = ["zhp-deck-fan-0", "zhp-deck-fan-1", "zhp-deck-fan-2"] as const;
 
 export function AdventureAugmentPicker({
   choices,
@@ -100,7 +103,7 @@ export function AdventureAugmentPicker({
       <div
         role="radiogroup"
         aria-label={t.guide.chooseBranchTitle}
-        className="zhp-card-deck grid flex-1 grid-cols-1 content-center gap-x3 sm:grid-cols-3 sm:content-stretch"
+        className="grid flex-1 grid-cols-1 content-center gap-x3 sm:grid-cols-3 sm:content-stretch"
       >
         {choices.map((choice, index) => {
           const isSelected = choice.id === selectedId;
@@ -112,64 +115,69 @@ export function AdventureAugmentPicker({
             ? GATHER_CLASSES[slotIndex]
             : shuffleRound > 0
               ? FAN_CLASSES[slotIndex]
-              : `zhp-card-deal ${DEAL_DELAY_CLASSES[slotIndex]}`;
+              : DEAL_CLASSES[slotIndex];
 
-          const cardButton = (
+          const cardFrontContent = (
             <button
               type="button"
               role="radio"
               aria-checked={isSelected}
               disabled={isMutating}
               onClick={() => onSelectCard(choice.id)}
-              className={`group flex h-full w-full flex-col overflow-hidden text-left transition-transform duration-150 ease-out active:scale-[0.985] sm:text-center ${
+              className={`group flex h-full w-full flex-col p-[7px] text-left transition-transform duration-150 ease-out active:scale-[0.985] sm:min-h-[340px] sm:text-center ${
                 isRecommended
                   ? `zhp-recommended-inner ${
                       isSelected
                         ? tone.selectedBg
                         : "bg-bg-layer-default hover:bg-bg-neutral-muted"
                     }`
-                  : `rounded-r4 border-2 ${
+                  : `zhp-playing-card rounded-[18px] border-2 ${
                       isSelected
-                        ? tone.selectedCard
-                        : "border-stroke-neutral-muted bg-bg-layer-default hover:border-stroke-neutral-subtle hover:bg-bg-neutral-muted"
+                        ? `${tone.selectedBg} ${tone.selectedBorder}`
+                        : `${tone.border} bg-bg-layer-default hover:border-stroke-neutral-subtle hover:bg-bg-neutral-muted sm:hover:-translate-y-0.5`
                     }`
               }`}
             >
-              <div className={`h-1.5 w-full shrink-0 ${tone.stripe}`} />
-
-              <div className="flex flex-1 flex-row items-center gap-x3 p-x4 sm:flex-col sm:justify-between sm:gap-x3 sm:px-x4 sm:py-x5">
-                <div className="flex flex-col items-center gap-x2 sm:w-full">
-                  <div className="hidden flex-wrap items-center justify-center gap-x1 sm:flex">
-                    {isRecommended && (
-                      <span className="rounded-full bg-bg-warning-weak px-x2 py-0.5 t1-bold text-fg-warning-contrast">
-                        ★ {t.guide.recommendedTag}
-                      </span>
-                    )}
-                    <span
-                      className={`rounded-full px-x3 py-x1 t1-bold ${
-                        isSelected ? tone.selectedPill : tone.pill
-                      }`}
-                    >
-                      {categoryLabel}
-                    </span>
-                  </div>
-
-                  <div
-                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-r4 border p-x1 transition-transform duration-150 group-hover:scale-105 sm:mt-x2 sm:h-20 sm:w-20 ${tone.pedestal}`}
+              {/* 실제 수집 카드 안쪽 이중 프레임 */}
+              <div className="zhp-playing-card-inner flex flex-1 flex-row items-center gap-x3 rounded-[12px] p-x3 sm:flex-col sm:justify-between sm:gap-x2 sm:p-x3">
+                {/* 데스크톱 카드 상단 좌/우 코너 마크 (트럼프·TCG 스타일) */}
+                <div className="hidden w-full items-center justify-between gap-x1 sm:flex">
+                  <span
+                    className={`inline-flex items-center gap-x1 rounded-full px-x2 py-0.5 t1-bold ${
+                      isSelected ? tone.selectedPill : tone.pill
+                    }`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={choice.icon}
-                      alt=""
-                      width={80}
-                      height={80}
-                      decoding="async"
-                      className="h-full w-full rounded-r3 object-cover"
-                    />
-                  </div>
+                    <span aria-hidden="true">{tone.suit}</span>
+                    <span>{categoryLabel}</span>
+                  </span>
+                  {isRecommended ? (
+                    <span className="rounded-full bg-bg-warning-weak px-x2 py-0.5 t1-bold text-fg-warning-contrast">
+                      ★ {t.guide.recommendedTag}
+                    </span>
+                  ) : (
+                    <span className="t1-bold text-fg-neutral-subtle" aria-hidden="true">
+                      {tone.suit}
+                    </span>
+                  )}
                 </div>
 
-                <div className="min-w-0 flex-1 sm:flex sm:w-full sm:flex-col sm:items-center">
+                {/* 중앙 일러스트 윈도우 */}
+                <div
+                  className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-r3 border p-x2 shadow-inner transition-transform duration-150 group-hover:scale-[1.03] sm:h-28 sm:w-full sm:rounded-r3 ${tone.artWindow}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={choice.icon}
+                    alt=""
+                    width={84}
+                    height={84}
+                    decoding="async"
+                    className="h-12 w-12 rounded-r2 object-cover drop-shadow-sm sm:h-20 sm:w-20 sm:rounded-r3"
+                  />
+                </div>
+
+                {/* 카드 타이틀 & 설명 텍스트 박스 */}
+                <div className="min-w-0 flex-1 sm:flex sm:w-full sm:flex-col sm:items-center sm:rounded-r2 sm:bg-bg-layer-default/80 sm:px-x2 sm:py-x2">
                   <div className="mb-x1 flex flex-wrap items-center gap-x1 sm:justify-center">
                     {isRecommended && (
                       <span className="inline-block rounded-full bg-bg-warning-weak px-x2 py-0.5 t1-bold text-fg-warning-contrast sm:hidden">
@@ -181,7 +189,7 @@ export function AdventureAugmentPicker({
                         isSelected ? tone.selectedPill : tone.pill
                       }`}
                     >
-                      {categoryLabel}
+                      {tone.suit} {categoryLabel}
                     </span>
                     <span className="t1-regular text-fg-neutral-muted">{choice.badge}</span>
                     {isSelected && (
@@ -197,9 +205,10 @@ export function AdventureAugmentPicker({
                   </p>
                 </div>
 
-                <div className="hidden w-full pt-x2 sm:block">
+                {/* 데스크톱 하단 선택 바 + 우하단 코너 마크 */}
+                <div className="hidden w-full items-center justify-between gap-x2 border-t border-stroke-neutral-muted pt-x2 sm:flex">
                   <span
-                    className={`inline-flex w-full items-center justify-center rounded-r3 px-x3 py-x2 t2-bold transition-colors ${
+                    className={`flex-1 rounded-r2 px-x2 py-x1 t2-bold transition-colors ${
                       isSelected
                         ? tone.selectedPill
                         : "bg-bg-neutral-muted text-fg-neutral-muted"
@@ -212,25 +221,44 @@ export function AdventureAugmentPicker({
             </button>
           );
 
-          if (isRecommended) {
-            return (
-              <div
-                key={`${shuffleRound}-${choice.id}`}
-                className={`${motionClass} zhp-recommended-frame transition-transform duration-150 ${
-                  isSelected ? "sm:-translate-y-1" : "sm:hover:-translate-y-0.5"
-                }`}
-              >
-                {cardButton}
-              </div>
-            );
-          }
-
           return (
-            <div
-              key={`${shuffleRound}-${choice.id}`}
-              className={`${motionClass} flex`}
-            >
-              {cardButton}
+            <div key={`${shuffleRound}-${choice.id}`} className="zhp-card-scene flex">
+              <div className={`zhp-card-3d ${motionClass}`}>
+                {/* 카드 앞면 */}
+                <div className="zhp-card-face zhp-card-front">
+                  {isRecommended ? (
+                    <div
+                      className={`zhp-recommended-frame h-full transition-transform duration-150 ${
+                        isSelected ? "sm:-translate-y-1.5" : "sm:hover:-translate-y-0.5"
+                      }`}
+                    >
+                      {cardFrontContent}
+                    </div>
+                  ) : (
+                    cardFrontContent
+                  )}
+                </div>
+
+                {/* 카드 뒷면 (뒤집혀 뽑힐 때 보이는 하이랄 에메랄드·골드 덱 뒷면) */}
+                <div className="zhp-card-face zhp-card-back" aria-hidden="true">
+                  <div className="zhp-card-back-frame">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#f6e09e]/70 bg-[#083823]/70 p-x2 shadow-inner sm:h-20 sm:w-20">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/assets/zelda/adventure-emblem.webp"
+                        alt=""
+                        width={64}
+                        height={64}
+                        decoding="async"
+                        className="h-full w-full rounded-full object-cover opacity-95"
+                      />
+                    </div>
+                    <span className="hidden text-[11px] font-bold tracking-[0.2em] text-[#f6e09e]/85 sm:inline">
+                      HYRULE
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           );
         })}

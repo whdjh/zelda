@@ -93,123 +93,200 @@
     }
   }
 
-  @keyframes zhp-card-deal {
+  /* 3D 카드 씬 · 앞/뒷면 플립 & 진짜 카드 셔플 (100% GPU transform/opacity) */
+  .zhp-card-scene {
+    perspective: 1100px;
+  }
+
+  .zhp-card-3d {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .zhp-card-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .zhp-card-front {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: rotateY(0deg);
+  }
+
+  .zhp-card-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    border-radius: 18px;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(232, 196, 104, 0.28), transparent 58%),
+      repeating-linear-gradient(
+        45deg,
+        rgba(255, 242, 184, 0.05) 0px,
+        rgba(255, 242, 184, 0.05) 2px,
+        transparent 2px,
+        transparent 10px
+      ),
+      linear-gradient(155deg, #16794f 0%, #0d5436 58%, #083823 100%);
+    border: 2px solid #d8a735;
+    box-shadow: 0 8px 20px rgba(13, 84, 54, 0.22);
+  }
+
+  .zhp-card-back-frame {
+    position: absolute;
+    inset: 7px;
+    border-radius: 12px;
+    border: 1px solid rgba(246, 224, 158, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .zhp-card-back-frame::before,
+  .zhp-card-back-frame::after {
+    content: "◆";
+    position: absolute;
+    font-size: 9px;
+    line-height: 1;
+    color: rgba(246, 224, 158, 0.78);
+  }
+
+  .zhp-card-back-frame::before {
+    top: 6px;
+    left: 8px;
+  }
+
+  .zhp-card-back-frame::after {
+    right: 8px;
+    bottom: 6px;
+  }
+
+  /* 최초 카드 뽑기: 뒷면(180deg)으로 올라온 뒤 앞면(0deg)으로 뒤집혀 공개 */
+  @keyframes zhp-deck-deal {
     0% {
       opacity: 0;
-      transform: translateY(14px) scale(0.95);
+      transform: translateY(22px) scale(0.9) rotateY(180deg);
+    }
+    34% {
+      opacity: 1;
+      transform: translateY(-4px) scale(0.96) rotateY(180deg);
     }
     100% {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0) scale(1) rotateY(0deg);
     }
   }
 
-  /* 진짜 카드 섞기 1단계: 가운데 덱으로 모이며 교차 셔플 (모바일=상하, 데스크톱=좌우) */
-  @keyframes zhp-shuffle-gather-0-v {
-    0% { transform: translateY(0) rotate(0deg) scale(1); }
-    55% { transform: translateY(88%) rotate(-5deg) scale(0.93); }
-    80% { transform: translateY(72%) translateX(-14px) rotate(4deg) scale(0.94); }
-    100% { transform: translateY(82%) rotate(-2deg) scale(0.93); }
+  /* 셔플 1단계: 앞면(0deg) -> 뒷면(180deg)으로 뒤집히며 가운데 덱으로 모여 교차 섞기 */
+  @keyframes zhp-deck-gather-0-v {
+    0% { transform: translateY(0) rotateZ(0deg) rotateY(0deg) scale(1); }
+    48% { transform: translateY(58%) rotateZ(-5deg) rotateY(180deg) scale(0.92); }
+    78% { transform: translateY(84%) translateX(-12px) rotateZ(4deg) rotateY(180deg) scale(0.93); }
+    100% { transform: translateY(80%) rotateZ(-2deg) rotateY(180deg) scale(0.92); }
   }
-  @keyframes zhp-shuffle-gather-1-v {
-    0% { transform: translateY(0) rotate(0deg) scale(1); }
-    45% { transform: translateX(14px) rotate(4deg) scale(0.96); }
-    78% { transform: translateX(-10px) rotate(-3deg) scale(0.95); }
-    100% { transform: translateX(0) rotate(1deg) scale(0.95); }
+  @keyframes zhp-deck-gather-1-v {
+    0% { transform: translateY(0) rotateZ(0deg) rotateY(0deg) scale(1); }
+    48% { transform: translateX(12px) rotateZ(4deg) rotateY(180deg) scale(0.95); }
+    78% { transform: translateX(-10px) rotateZ(-3deg) rotateY(180deg) scale(0.94); }
+    100% { transform: translateX(0) rotateZ(1deg) rotateY(180deg) scale(0.94); }
   }
-  @keyframes zhp-shuffle-gather-2-v {
-    0% { transform: translateY(0) rotate(0deg) scale(1); }
-    55% { transform: translateY(-88%) rotate(5deg) scale(0.93); }
-    80% { transform: translateY(-72%) translateX(14px) rotate(-4deg) scale(0.94); }
-    100% { transform: translateY(-82%) rotate(2deg) scale(0.93); }
-  }
-
-  @keyframes zhp-shuffle-gather-0-h {
-    0% { transform: translateX(0) rotate(0deg) scale(1); }
-    55% { transform: translateX(92%) rotate(-7deg) scale(0.92); }
-    80% { transform: translateX(78%) translateY(-10px) rotate(5deg) scale(0.94); }
-    100% { transform: translateX(88%) rotate(-3deg) scale(0.92); }
-  }
-  @keyframes zhp-shuffle-gather-1-h {
-    0% { transform: translateY(0) rotate(0deg) scale(1); }
-    45% { transform: translateY(-10px) rotate(5deg) scale(0.96); }
-    78% { transform: translateY(6px) rotate(-4deg) scale(0.95); }
-    100% { transform: translateY(-2px) rotate(2deg) scale(0.95); }
-  }
-  @keyframes zhp-shuffle-gather-2-h {
-    0% { transform: translateX(0) rotate(0deg) scale(1); }
-    55% { transform: translateX(-92%) rotate(7deg) scale(0.92); }
-    80% { transform: translateX(-78%) translateY(10px) rotate(-5deg) scale(0.94); }
-    100% { transform: translateX(-88%) rotate(3deg) scale(0.92); }
+  @keyframes zhp-deck-gather-2-v {
+    0% { transform: translateY(0) rotateZ(0deg) rotateY(0deg) scale(1); }
+    48% { transform: translateY(-58%) rotateZ(5deg) rotateY(180deg) scale(0.92); }
+    78% { transform: translateY(-84%) translateX(12px) rotateZ(-4deg) rotateY(180deg) scale(0.93); }
+    100% { transform: translateY(-80%) rotateZ(2deg) rotateY(180deg) scale(0.92); }
   }
 
-  /* 진짜 카드 섞기 2단계: 가운데 덱에서 3D 플립하며 부채꼴로 착-착-착 펼치기 */
-  @keyframes zhp-shuffle-fan-0-v {
-    0% { opacity: 0.7; transform: translateY(72%) rotate(-5deg) rotateX(20deg) scale(0.9); }
-    100% { opacity: 1; transform: translateY(0) rotate(0deg) rotateX(0deg) scale(1); }
+  @keyframes zhp-deck-gather-0-h {
+    0% { transform: translateX(0) rotateZ(0deg) rotateY(0deg) scale(1); }
+    48% { transform: translateX(65%) rotateZ(-6deg) rotateY(180deg) scale(0.91); }
+    78% { transform: translateX(92%) translateY(-10px) rotateZ(4deg) rotateY(180deg) scale(0.93); }
+    100% { transform: translateX(88%) rotateZ(-2deg) rotateY(180deg) scale(0.91); }
   }
-  @keyframes zhp-shuffle-fan-1-v {
-    0% { opacity: 0.75; transform: translateY(6px) rotate(3deg) rotateX(-24deg) scale(0.91); }
-    100% { opacity: 1; transform: translateY(0) rotate(0deg) rotateX(0deg) scale(1); }
+  @keyframes zhp-deck-gather-1-h {
+    0% { transform: translateY(0) rotateZ(0deg) rotateY(0deg) scale(1); }
+    48% { transform: translateY(-10px) rotateZ(5deg) rotateY(180deg) scale(0.95); }
+    78% { transform: translateY(6px) rotateZ(-4deg) rotateY(180deg) scale(0.94); }
+    100% { transform: translateY(-2px) rotateZ(1deg) rotateY(180deg) scale(0.94); }
   }
-  @keyframes zhp-shuffle-fan-2-v {
-    0% { opacity: 0.7; transform: translateY(-72%) rotate(5deg) rotateX(-20deg) scale(0.9); }
-    100% { opacity: 1; transform: translateY(0) rotate(0deg) rotateX(0deg) scale(1); }
-  }
-
-  @keyframes zhp-shuffle-fan-0-h {
-    0% { opacity: 0.7; transform: translateX(78%) rotate(-8deg) rotateY(-32deg) scale(0.88); }
-    100% { opacity: 1; transform: translateX(0) rotate(0deg) rotateY(0deg) scale(1); }
-  }
-  @keyframes zhp-shuffle-fan-1-h {
-    0% { opacity: 0.75; transform: translateY(-10px) rotate(4deg) rotateY(36deg) scale(0.9); }
-    100% { opacity: 1; transform: translateY(0) rotate(0deg) rotateY(0deg) scale(1); }
-  }
-  @keyframes zhp-shuffle-fan-2-h {
-    0% { opacity: 0.7; transform: translateX(-78%) rotate(8deg) rotateY(32deg) scale(0.88); }
-    100% { opacity: 1; transform: translateX(0) rotate(0deg) rotateY(0deg) scale(1); }
+  @keyframes zhp-deck-gather-2-h {
+    0% { transform: translateX(0) rotateZ(0deg) rotateY(0deg) scale(1); }
+    48% { transform: translateX(-65%) rotateZ(6deg) rotateY(180deg) scale(0.91); }
+    78% { transform: translateX(-92%) translateY(10px) rotateZ(-4deg) rotateY(180deg) scale(0.93); }
+    100% { transform: translateX(-88%) rotateZ(2deg) rotateY(180deg) scale(0.91); }
   }
 
-  .zhp-card-deck {
-    perspective: 960px;
+  /* 셔플 2단계: 가운데 덱에서 뒷면(180deg) 상태로 퍼진 뒤 착-착-착 앞면(0deg)으로 뒤집힘 */
+  @keyframes zhp-deck-fan-0-v {
+    0% { transform: translateY(78%) rotateZ(-4deg) rotateY(180deg) scale(0.91); }
+    42% { transform: translateY(0) rotateZ(-1deg) rotateY(180deg) scale(0.97); }
+    100% { transform: translateY(0) rotateZ(0deg) rotateY(0deg) scale(1); }
+  }
+  @keyframes zhp-deck-fan-1-v {
+    0% { transform: translateY(0) rotateZ(2deg) rotateY(180deg) scale(0.93); }
+    42% { transform: translateY(-3px) rotateZ(0deg) rotateY(180deg) scale(0.97); }
+    100% { transform: translateY(0) rotateZ(0deg) rotateY(0deg) scale(1); }
+  }
+  @keyframes zhp-deck-fan-2-v {
+    0% { transform: translateY(-78%) rotateZ(4deg) rotateY(180deg) scale(0.91); }
+    42% { transform: translateY(0) rotateZ(1deg) rotateY(180deg) scale(0.97); }
+    100% { transform: translateY(0) rotateZ(0deg) rotateY(0deg) scale(1); }
   }
 
-  .zhp-shuffle-gather-0 {
+  @keyframes zhp-deck-fan-0-h {
+    0% { transform: translateX(86%) rotateZ(-6deg) rotateY(180deg) scale(0.9); }
+    42% { transform: translateX(0) rotateZ(-1deg) rotateY(180deg) scale(0.97); }
+    100% { transform: translateX(0) rotateZ(0deg) rotateY(0deg) scale(1); }
+  }
+  @keyframes zhp-deck-fan-1-h {
+    0% { transform: translateY(-6px) rotateZ(3deg) rotateY(180deg) scale(0.92); }
+    42% { transform: translateY(-4px) rotateZ(0deg) rotateY(180deg) scale(0.97); }
+    100% { transform: translateY(0) rotateZ(0deg) rotateY(0deg) scale(1); }
+  }
+  @keyframes zhp-deck-fan-2-h {
+    0% { transform: translateX(-86%) rotateZ(6deg) rotateY(180deg) scale(0.9); }
+    42% { transform: translateX(0) rotateZ(1deg) rotateY(180deg) scale(0.97); }
+    100% { transform: translateX(0) rotateZ(0deg) rotateY(0deg) scale(1); }
+  }
+
+  .zhp-deck-deal-0 { animation: zhp-deck-deal 440ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both; }
+  .zhp-deck-deal-1 { animation: zhp-deck-deal 440ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both; }
+  .zhp-deck-deal-2 { animation: zhp-deck-deal 440ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both; }
+
+  .zhp-deck-gather-0 {
     z-index: 3;
-    animation: zhp-shuffle-gather-0-v 240ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    will-change: transform;
+    animation: zhp-deck-gather-0-v 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
-  .zhp-shuffle-gather-1 {
+  .zhp-deck-gather-1 {
     z-index: 2;
-    animation: zhp-shuffle-gather-1-v 240ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    will-change: transform;
+    animation: zhp-deck-gather-1-v 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
-  .zhp-shuffle-gather-2 {
+  .zhp-deck-gather-2 {
     z-index: 1;
-    animation: zhp-shuffle-gather-2-v 240ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    will-change: transform;
+    animation: zhp-deck-gather-2-v 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
 
-  .zhp-shuffle-fan-0 {
-    animation: zhp-shuffle-fan-0-v 320ms cubic-bezier(0.18, 0.9, 0.28, 1) 0ms both;
-    will-change: transform, opacity;
-  }
-  .zhp-shuffle-fan-1 {
-    animation: zhp-shuffle-fan-1-v 320ms cubic-bezier(0.18, 0.9, 0.28, 1) 55ms both;
-    will-change: transform, opacity;
-  }
-  .zhp-shuffle-fan-2 {
-    animation: zhp-shuffle-fan-2-v 320ms cubic-bezier(0.18, 0.9, 0.28, 1) 110ms both;
-    will-change: transform, opacity;
-  }
+  .zhp-deck-fan-0 { animation: zhp-deck-fan-0-v 460ms cubic-bezier(0.2, 0.9, 0.26, 1) 0ms both; }
+  .zhp-deck-fan-1 { animation: zhp-deck-fan-1-v 460ms cubic-bezier(0.2, 0.9, 0.26, 1) 90ms both; }
+  .zhp-deck-fan-2 { animation: zhp-deck-fan-2-v 460ms cubic-bezier(0.2, 0.9, 0.26, 1) 180ms both; }
 
   @media (min-width: 640px) {
-    .zhp-shuffle-gather-0 { animation-name: zhp-shuffle-gather-0-h; }
-    .zhp-shuffle-gather-1 { animation-name: zhp-shuffle-gather-1-h; }
-    .zhp-shuffle-gather-2 { animation-name: zhp-shuffle-gather-2-h; }
-    .zhp-shuffle-fan-0 { animation-name: zhp-shuffle-fan-0-h; }
-    .zhp-shuffle-fan-1 { animation-name: zhp-shuffle-fan-1-h; }
-    .zhp-shuffle-fan-2 { animation-name: zhp-shuffle-fan-2-h; }
+    .zhp-deck-gather-0 { animation-name: zhp-deck-gather-0-h; }
+    .zhp-deck-gather-1 { animation-name: zhp-deck-gather-1-h; }
+    .zhp-deck-gather-2 { animation-name: zhp-deck-gather-2-h; }
+    .zhp-deck-fan-0 { animation-name: zhp-deck-fan-0-h; }
+    .zhp-deck-fan-1 { animation-name: zhp-deck-fan-1-h; }
+    .zhp-deck-fan-2 { animation-name: zhp-deck-fan-2-h; }
   }
 
   @keyframes zhp-hint-in {
@@ -258,14 +335,16 @@
     animation: zhp-hint-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .zhp-card-deal {
-    animation: zhp-card-deal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    will-change: transform, opacity;
+  /* 진짜 카드 앞면 이너 프레임 + 아치형 아트 윈도우 */
+  .zhp-playing-card {
+    box-shadow:
+      0 6px 16px rgba(26, 28, 32, 0.08),
+      0 1px 3px rgba(26, 28, 32, 0.06);
   }
 
-  .zhp-card-deal-0 { animation-delay: 0ms; }
-  .zhp-card-deal-1 { animation-delay: 55ms; }
-  .zhp-card-deal-2 { animation-delay: 110ms; }
+  .zhp-playing-card-inner {
+    border: 1px solid rgba(158, 112, 13, 0.24);
+  }
 
   /* 롤 추천 카드 느낌의 GPU 회전 빛 테두리 (코키리 에메랄드 × 트라이포스 골드) */
   .zhp-recommended-frame {

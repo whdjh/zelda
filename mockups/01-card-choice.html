@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>목업 01 — 다음 갈래 증강 카드</title>
+  <title>목업 01 — 3D 플립 모험 카드 선택</title>
   <style>
     :root {
       --bg-page: #f7f5ee;
@@ -33,10 +33,10 @@
       padding: 12px;
       word-break: keep-all;
     }
-    .phone {
+    .stage {
       width: 100%;
-      max-width: 720px;
-      min-height: min(640px, calc(100dvh - 24px));
+      max-width: 740px;
+      min-height: min(650px, calc(100dvh - 24px));
       background: var(--bg-surface);
       border: 1px solid var(--stroke-strong);
       border-radius: 28px;
@@ -44,415 +44,288 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      overflow: hidden;
     }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .back {
-      color: var(--fg-muted);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 7px 10px;
-      border-radius: 10px;
-      background: var(--bg-muted);
-    }
-    .loc {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--brand-pressed);
-      background: var(--brand-weak);
-      padding: 6px 10px;
-      border-radius: 999px;
-    }
-    .heading {
-      margin: 12px 0 10px;
-    }
-    .heading h1 {
-      font-size: 20px;
-      line-height: 1.3;
-      letter-spacing: -0.02em;
-    }
-    .heading p {
-      margin-top: 3px;
-      font-size: 13px;
-      color: var(--fg-muted);
-    }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .back { color: var(--fg-muted); text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 10px; border-radius: 10px; background: var(--bg-muted); }
+    .loc { font-size: 12px; font-weight: 700; color: var(--brand-pressed); background: var(--brand-weak); padding: 6px 10px; border-radius: 999px; }
+    .heading { margin: 14px 0 12px; }
+    .heading h1 { font-size: 20px; line-height: 1.3; letter-spacing: -0.02em; }
+    .heading p { margin-top: 3px; font-size: 13px; color: var(--fg-muted); }
+
     .deck {
       flex: 1;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: stretch;
-      gap: 12px;
-      margin: 8px 0;
+      gap: 14px;
+      margin: 6px 0 12px;
+    }
+    .scene { perspective: 1100px; display: flex; }
+    .card3d {
+      position: relative;
+      width: 100%;
+      min-height: 336px;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+    }
+    .face.back {
+      transform: rotateY(180deg);
+      border: 2px solid #d8a735;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(232, 196, 104, 0.28), transparent 58%),
+        repeating-linear-gradient(45deg, rgba(255, 242, 184, 0.05) 0 2px, transparent 2px 10px),
+        linear-gradient(155deg, #16794f 0%, #0d5436 58%, #083823 100%);
+      box-shadow: 0 8px 20px rgba(13, 84, 54, 0.22);
+    }
+    .back-frame {
+      position: absolute;
+      inset: 7px;
+      border-radius: 12px;
+      border: 1px solid rgba(246, 224, 158, 0.58);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .back-medal {
+      width: 76px;
+      height: 76px;
+      border-radius: 999px;
+      padding: 8px;
+      border: 1px solid rgba(246, 224, 158, 0.72);
+      background: rgba(8, 56, 35, 0.72);
+    }
+    .back-medal img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; }
+    .back-label { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; color: rgba(246, 224, 158, 0.85); }
+
+    .face.front { transform: rotateY(0deg); }
+    .rec-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      border-radius: 18px;
+      overflow: hidden;
+      isolation: isolate;
+      box-shadow: 0 6px 20px rgba(22, 121, 79, 0.16), 0 0 0 1px rgba(216, 167, 53, 0.3);
     }
     @keyframes orbitGlow {
       from { transform: translate(-50%, -50%) rotate(0deg); }
       to { transform: translate(-50%, -50%) rotate(360deg); }
     }
-    @keyframes dealIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.95); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes gather0 {
-      0% { transform: translateX(0) rotate(0deg) scale(1); }
-      55% { transform: translateX(92%) rotate(-7deg) scale(0.92); }
-      100% { transform: translateX(88%) rotate(-3deg) scale(0.92); }
-    }
-    @keyframes gather1 {
-      0% { transform: translateY(0) rotate(0deg) scale(1); }
-      50% { transform: translateY(-10px) rotate(5deg) scale(0.96); }
-      100% { transform: translateY(-2px) rotate(-3deg) scale(0.95); }
-    }
-    @keyframes gather2 {
-      0% { transform: translateX(0) rotate(0deg) scale(1); }
-      55% { transform: translateX(-92%) rotate(7deg) scale(0.92); }
-      100% { transform: translateX(-88%) rotate(3deg) scale(0.92); }
-    }
-    @keyframes fan0 {
-      0% { opacity: 0.7; transform: translateX(78%) rotate(-8deg) rotateY(-32deg) scale(0.88); }
-      100% { opacity: 1; transform: translateX(0) rotate(0deg) rotateY(0deg) scale(1); }
-    }
-    @keyframes fan1 {
-      0% { opacity: 0.75; transform: translateY(-10px) rotate(4deg) rotateY(36deg) scale(0.9); }
-      100% { opacity: 1; transform: translateY(0) rotate(0deg) rotateY(0deg) scale(1); }
-    }
-    @keyframes fan2 {
-      0% { opacity: 0.7; transform: translateX(-78%) rotate(8deg) rotateY(32deg) scale(0.88); }
-      100% { opacity: 1; transform: translateX(0) rotate(0deg) rotateY(0deg) scale(1); }
-    }
-    .deck { perspective: 960px; }
-    .card.gather-0 { z-index: 3; animation: gather0 230ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    .card.gather-1 { z-index: 2; animation: gather1 230ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    .card.gather-2 { z-index: 1; animation: gather2 230ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    .card.fan-0 { animation: fan0 320ms cubic-bezier(0.18, 0.9, 0.28, 1) 0ms both; }
-    .card.fan-1 { animation: fan1 320ms cubic-bezier(0.18, 0.9, 0.28, 1) 55ms both; }
-    .card.fan-2 { animation: fan2 320ms cubic-bezier(0.18, 0.9, 0.28, 1) 110ms both; }
-    .card {
-      position: relative;
-      width: 100%;
-      text-align: center;
-      background: var(--bg-surface);
-      color: var(--fg-neutral);
-      border: 2px solid var(--stroke);
-      border-radius: 20px;
-      padding: 18px 14px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      animation: dealIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      transition: border-color 0.14s, background 0.14s, transform 0.14s, box-shadow 0.14s;
-    }
-    .card:nth-child(2) { animation-delay: 55ms; }
-    .card:nth-child(3) { animation-delay: 110ms; }
-    .card.recommended {
-      border-color: transparent;
-      box-shadow: 0 6px 20px rgba(22, 121, 79, 0.16), 0 0 0 1px rgba(216, 167, 53, 0.32);
-      overflow: hidden;
-      isolation: isolate;
-    }
-    .card.recommended::before {
+    .rec-frame::before {
       content: "";
       position: absolute;
       top: 50%;
       left: 50%;
       width: 240%;
       aspect-ratio: 1;
-      z-index: -2;
-      background: conic-gradient(from 0deg, rgba(22, 121, 79, 0.2), #16794f 50deg, #d8a735 95deg, #fff2b8 118deg, #16794f 155deg, rgba(22, 121, 79, 0.2) 240deg, #e2b94c 300deg, rgba(22, 121, 79, 0.2));
+      z-index: 0;
+      background: conic-gradient(from 0deg, rgba(22,121,79,.2), #16794f 45deg, #d8a735 95deg, #fff2b8 118deg, #16794f 155deg, rgba(22,121,79,.18) 230deg, #e2b94c 295deg, rgba(22,121,79,.2));
       animation: orbitGlow 3.6s linear infinite;
     }
-    .card.recommended::after {
-      content: "";
-      position: absolute;
-      inset: 2px;
+    button.card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border: 2px solid var(--stroke-strong);
       border-radius: 18px;
       background: var(--bg-surface);
-      z-index: -1;
-    }
-    .card.recommended[aria-pressed="true"]::after { background: var(--brand-weak); }
-    .card:hover { border-color: var(--stroke-strong); background: var(--bg-muted); transform: translateY(-2px); }
-    .card[aria-pressed="true"] {
-      border-color: var(--brand);
-      background: var(--brand-weak);
-      transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(22, 121, 79, 0.16);
-    }
-    .card img {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      flex-shrink: 0;
-    }
-    .body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-    .top {
+      padding: 7px;
+      cursor: pointer;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 6px;
+      color: inherit;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(26, 28, 32, 0.08);
+      transition: transform 0.14s, background 0.14s, border-color 0.14s;
     }
-    @media (max-width: 640px) {
-      .deck { grid-template-columns: 1fr; gap: 10px; }
-      .card { flex-direction: row; text-align: left; padding: 13px 14px; }
-      .card img { width: 48px; height: 48px; border-radius: 14px; }
-      .body { align-items: flex-start; }
-      .top { justify-content: flex-start; }
-    }
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-    .badge.emerald { background: var(--brand-weak); color: var(--brand-pressed); }
-    .badge.gold { background: var(--gold-weak); color: var(--gold); }
-    .badge.blue { background: var(--blue-weak); color: var(--blue); }
-    .card[aria-pressed="true"] .badge.emerald { background: #ffffff; }
-    .note { font-size: 12px; color: var(--fg-subtle); }
-    .body h2 { font-size: 15px; line-height: 1.3; margin-bottom: 3px; }
-    .body p { font-size: 13px; color: var(--fg-muted); line-height: 1.4; }
-    footer {
-      margin-top: 12px;
+    .rec-frame button.card { border: 0; border-radius: 16px; box-shadow: none; }
+    button.card[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-weak); }
+    .inner {
+      flex: 1;
+      border-radius: 12px;
+      border: 1px solid rgba(158, 112, 13, 0.25);
+      padding: 10px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 8px;
     }
-    .cta {
-      width: 100%;
-      min-height: 48px;
-      border: 0;
+    .corners { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .pill.emerald { background: var(--brand-weak); color: var(--brand-pressed); }
+    .pill.gold { background: var(--gold-weak); color: var(--gold); }
+    .pill.blue { background: var(--blue-weak); color: var(--blue); }
+    .art {
+      height: 112px;
       border-radius: 12px;
-      font-size: 15px;
+      border: 1px solid var(--stroke);
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 35%, #fff 0%, #ebf6f0 74%, #d6ede0 100%);
+    }
+    .art.gold { background: radial-gradient(circle at 50% 35%, #fff 0%, #fdf6e3 74%, #f5e4b5 100%); }
+    .art.blue { background: radial-gradient(circle at 50% 35%, #fff 0%, #edf4ff 74%, #d7e7ff 100%); }
+    .art img { width: 76px; height: 76px; border-radius: 14px; }
+    .lore h2 { font-size: 15px; margin-bottom: 4px; }
+    .lore p { font-size: 12px; color: var(--fg-muted); line-height: 1.45; }
+    .pick-bar {
+      padding: 7px 8px;
+      border-radius: 10px;
+      background: var(--bg-muted);
+      font-size: 12px;
       font-weight: 700;
-      background: var(--brand);
-      color: #ffffff;
-      cursor: pointer;
-    }
-    .cta:disabled {
-      background: #e8e4d9;
-      color: #9b9585;
-      cursor: not-allowed;
-    }
-    .foot-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--fg-subtle);
-    }
-    .ghost {
-      background: none;
-      border: 0;
       color: var(--fg-muted);
-      font-size: 12px;
-      text-decoration: underline;
-      cursor: pointer;
     }
-    @media (max-width: 420px) {
-      body { padding: 0; background: var(--bg-surface); }
-      .phone { max-width: none; height: 100dvh; border: 0; border-radius: 0; }
+    button.card[aria-pressed="true"] .pick-bar { background: var(--brand); color: #fff; }
+
+    @keyframes dealFlip {
+      0% { opacity: 0; transform: translateY(22px) scale(0.9) rotateY(180deg); }
+      35% { opacity: 1; transform: translateY(-4px) scale(0.96) rotateY(180deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotateY(0deg); }
+    }
+    @keyframes gather0 {
+      0% { transform: translateX(0) rotateZ(0) rotateY(0) scale(1); }
+      48% { transform: translateX(65%) rotateZ(-6deg) rotateY(180deg) scale(0.91); }
+      100% { transform: translateX(88%) rotateZ(-2deg) rotateY(180deg) scale(0.91); }
+    }
+    @keyframes gather1 {
+      0% { transform: translateY(0) rotateZ(0) rotateY(0) scale(1); }
+      48% { transform: translateY(-10px) rotateZ(5deg) rotateY(180deg) scale(0.95); }
+      100% { transform: translateY(-2px) rotateZ(1deg) rotateY(180deg) scale(0.94); }
+    }
+    @keyframes gather2 {
+      0% { transform: translateX(0) rotateZ(0) rotateY(0) scale(1); }
+      48% { transform: translateX(-65%) rotateZ(6deg) rotateY(180deg) scale(0.91); }
+      100% { transform: translateX(-88%) rotateZ(2deg) rotateY(180deg) scale(0.91); }
+    }
+    @keyframes fan0 {
+      0% { transform: translateX(86%) rotateZ(-6deg) rotateY(180deg) scale(0.9); }
+      42% { transform: translateX(0) rotateZ(-1deg) rotateY(180deg) scale(0.97); }
+      100% { transform: translateX(0) rotateZ(0) rotateY(0) scale(1); }
+    }
+    @keyframes fan1 {
+      0% { transform: translateY(-6px) rotateZ(3deg) rotateY(180deg) scale(0.92); }
+      42% { transform: translateY(-4px) rotateZ(0) rotateY(180deg) scale(0.97); }
+      100% { transform: translateY(0) rotateZ(0) rotateY(0) scale(1); }
+    }
+    @keyframes fan2 {
+      0% { transform: translateX(-86%) rotateZ(6deg) rotateY(180deg) scale(0.9); }
+      42% { transform: translateX(0) rotateZ(1deg) rotateY(180deg) scale(0.97); }
+      100% { transform: translateX(0) rotateZ(0) rotateY(0) scale(1); }
+    }
+    .deal-0 { animation: dealFlip 440ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both; }
+    .deal-1 { animation: dealFlip 440ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both; }
+    .deal-2 { animation: dealFlip 440ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both; }
+    .gather-0 { z-index: 3; animation: gather0 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .gather-1 { z-index: 2; animation: gather1 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .gather-2 { z-index: 1; animation: gather2 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .fan-0 { animation: fan0 460ms cubic-bezier(0.2, 0.9, 0.26, 1) 0ms both; }
+    .fan-1 { animation: fan1 460ms cubic-bezier(0.2, 0.9, 0.26, 1) 90ms both; }
+    .fan-2 { animation: fan2 460ms cubic-bezier(0.2, 0.9, 0.26, 1) 180ms both; }
+
+    footer { display: flex; gap: 8px; }
+    .cta { min-height: 48px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .cta.brand { flex: 1; background: var(--brand); color: #fff; }
+    .cta.brand:disabled { background: #e8e4d9; color: #9b9585; cursor: not-allowed; }
+    .cta.weak { padding: 0 18px; background: var(--bg-muted); color: var(--fg-neutral); border: 1px solid var(--stroke-strong); }
+
+    @media (max-width: 640px) {
+      .deck { grid-template-columns: 1fr; gap: 10px; }
+      .card3d { min-height: 118px; }
+      .inner { flex-direction: row; align-items: center; text-align: left; }
+      .corners, .pick-bar { display: none; }
+      .art { width: 68px; height: 68px; flex-shrink: 0; }
+      .art img { width: 48px; height: 48px; }
     }
   </style>
 </head>
 <body>
-  <div class="phone">
+  <div class="stage">
     <header>
       <a class="back" href="./index.html">‹ 목업 목록</a>
-      <span class="loc" id="stageLabel">예시 지점 · 1단계</span>
+      <span class="loc">소년기 · 정령석 1/3</span>
     </header>
-
     <section class="heading">
-      <h1 id="stageTitle">다음 갈래를 골라보세요</h1>
-      <p id="stageSub">스크롤 없이 카드 하나를 고르면 다음 선택으로 이어집니다.</p>
+      <h1>다음 모험 선택</h1>
+      <p>카드가 뒷면에서 뒤집히며 공개됩니다. 다시 뽑기를 눌러 셔플해 보세요.</p>
     </section>
-
-    <section class="deck" id="cardDeck" aria-label="다음 갈래 카드"></section>
-
+    <section class="deck" id="deck"></section>
     <footer>
-      <div style="display:flex; gap:8px;">
-        <button class="cta" id="shuffleBtn" type="button" style="flex:0 0 auto; padding:0 18px; background:var(--bg-muted); color:var(--fg-neutral); border:1px solid var(--stroke-strong);">다시 뽑기</button>
-        <button class="cta" id="confirmBtn" style="flex:1;" disabled>카드를 하나 선택하세요</button>
-      </div>
-      <div class="foot-meta">
-        <span></span>
-        <button class="ghost" id="resetBtn" type="button">처음으로</button>
-      </div>
+      <button class="cta weak" id="shuffleBtn" type="button">다시 뽑기</button>
+      <button class="cta brand" id="confirmBtn" type="button" disabled>카드를 하나 선택하세요</button>
     </footer>
   </div>
-
   <script>
-    const stages = {
-      start: {
-        label: "소년기 · 정령석 1/3",
-        title: "다음 갈래를 골라보세요",
-        sub: "하이랄 성 직후, 어느 순서로 골라도 헛걸음 없이 이어집니다.",
-        cards: [
-          {
-            badge: "메인 · 헛걸음 방지",
-            tone: "emerald",
-            note: "최우선 추천",
-            icon: "../public/assets/zelda/ocarina.webp",
-            title: "미로숲 · 사리아의 노래",
-            desc: "고론 시티에 가기 전에 노래부터 익혀 헛걸음을 막습니다.",
-            next: "afterMain"
-          },
-          {
-            badge: "안전 준비 · 추천",
-            tone: "gold",
-            note: "빈 병 + 방패",
-            icon: "../public/assets/zelda/fairy-bottle.webp",
-            title: "카카리코 생존 · 방패 & 태양",
-            desc: "꼬꼬 7마리 빈 병과 무료 하일리아의 방패, 태양의 노래를 챙깁니다.",
-            next: "afterPrep"
-          },
-          {
-            badge: "이동 편의 · 선행",
-            tone: "blue",
-            note: "에포나 준비",
-            icon: "../public/assets/zelda/ocarina.webp",
-            title: "론론 목장 · 에포나의 노래",
-            desc: "론론 우유 빈 병과 성인기 에포나에 필요한 노래를 미리 배웁니다.",
-            next: "afterPrep"
-          }
-        ]
-      },
-      afterMain: {
-        label: "성인기 · 메달 2/6",
-        title: "자유 신전 갈래를 고르세요",
-        sub: "숲의 신전 이후에는 화염·물 어느 쪽으로 가도 엔딩까지 이어집니다.",
-        cards: [
-          {
-            badge: "10단계 · 메달 3",
-            tone: "emerald",
-            note: "메인 직행",
-            icon: "../public/assets/zelda/sword-shield.webp",
-            title: "화염의 신전",
-            desc: "고론의 옷을 입고 메가톤 해머와 밸버지아 공략에 도전합니다.",
-            next: "start"
-          },
-          {
-            badge: "11단계 · 수중 준비",
-            tone: "emerald",
-            note: "대체 신전",
-            icon: "../public/assets/zelda/adventure-emblem.webp",
-            title: "얼음 동굴 · 헤비 부츠 & 조라의 옷",
-            desc: "푸른 불로 킹 조라를 해동하고 물의 신전 준비를 마칩니다.",
-            next: "start"
-          },
-          {
-            badge: "마력 여유 · 200R",
-            tone: "gold",
-            note: "보스 완화",
-            icon: "../public/assets/zelda/fairy-bottle.webp",
-            title: "분화구 대요정 · 마력 2배",
-            desc: "후반 렌즈와 빛의 화살 마력 부담을 확 줄여 줍니다.",
-            next: "start"
-          }
-        ]
-      },
-      afterPrep: {
-        label: "최종전 직전 · 메달 6/6",
-        title: "마지막 준비 후 결전으로",
-        sub: "보스전 스트레스를 줄이는 보험 카드가 적기에 올라옵니다.",
-        cards: [
-          {
-            badge: "최종 결전 · 보스 연전",
-            tone: "emerald",
-            note: "엔딩 직행",
-            icon: "../public/assets/zelda/sword-shield.webp",
-            title: "대마왕 가논돌프 & 가논",
-            desc: "Switch 2 개편 3페이즈 가논을 넘어 엔딩으로 향합니다.",
-            next: "start"
-          },
-          {
-            badge: "최종전 최고 보험 · 500R",
-            tone: "gold",
-            note: "피해 절반",
-            icon: "../public/assets/zelda/fairy-bottle.webp",
-            title: "가논 성 외부 대요정 · 방어력 2배",
-            desc: "금 글러브 직후 밖으로 나가 모든 피격 대미지를 절반으로 줄입니다.",
-            next: "start"
-          }
-        ]
-      }
-    };
-
-    let current = "start";
+    const cards = [
+      { badge: "◆ 메인 직행", tone: "emerald", icon: "../public/assets/zelda/ocarina.webp", title: "미로숲 · 사리아의 노래", desc: "고론 시티에 가기 전에 노래부터 익혀 헛걸음을 막습니다." },
+      { badge: "✦ 안전·보스 준비", tone: "gold", icon: "../public/assets/zelda/fairy-bottle.webp", title: "카카리코 생존 · 방패 & 태양", desc: "꼬꼬 7마리 빈 병과 무료 하일리아의 방패, 태양의 노래를 챙깁니다." },
+      { badge: "♪ 이동·편의", tone: "blue", icon: "../public/assets/zelda/sword-shield.webp", title: "론론 목장 · 에포나의 노래", desc: "론론 우유 빈 병과 성인기 에포나에 필요한 노래를 미리 배웁니다." }
+    ];
     let picked = null;
-    let fanNext = false;
-    const deck = document.getElementById("cardDeck");
-    const btn = document.getElementById("confirmBtn");
+    const deck = document.getElementById("deck");
+    const confirmBtn = document.getElementById("confirmBtn");
     const shuffleBtn = document.getElementById("shuffleBtn");
 
-    function render() {
-      const stage = stages[current];
+    function render(mode) {
       picked = null;
-      document.getElementById("stageLabel").textContent = stage.label;
-      document.getElementById("stageTitle").textContent = stage.title;
-      document.getElementById("stageSub").textContent = stage.sub;
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "카드를 하나 선택하세요";
       deck.innerHTML = "";
-      btn.disabled = true;
-      btn.textContent = "카드를 하나 선택하세요";
-
-      stage.cards.forEach((card, index) => {
-        const el = document.createElement("button");
-        el.type = "button";
-        const fanClass = fanNext ? ` fan-${Math.min(index, 2)}` : "";
-        el.className = (index === 0 ? "card recommended" : "card") + fanClass;
-        el.setAttribute("aria-pressed", "false");
-        el.innerHTML = `
-          <img src="${card.icon}" alt="" />
-          <div class="body">
-            <div class="top">
-              <span class="badge ${card.tone}">${card.badge}</span>
-              <span class="note">${card.note}</span>
+      cards.forEach((c, idx) => {
+        const scene = document.createElement("div");
+        scene.className = "scene";
+        const isRec = idx === 0;
+        const innerHtml = `
+          <button type="button" class="card" aria-pressed="false">
+            <div class="inner">
+              <div class="corners">
+                <span class="pill ${c.tone}">${c.badge}</span>
+                ${isRec ? `<span class="pill gold">★ 추천</span>` : ""}
+              </div>
+              <div class="art ${c.tone}"><img src="${c.icon}" alt="" /></div>
+              <div class="lore"><h2>${c.title}</h2><p>${c.desc}</p></div>
+              <div class="pick-bar">선택하기</div>
             </div>
-            <h2>${card.title}</h2>
-            <p>${card.desc}</p>
-          </div>
-        `;
-        el.addEventListener("click", () => {
-          deck.querySelectorAll(".card").forEach((c) => c.setAttribute("aria-pressed", "false"));
-          el.setAttribute("aria-pressed", "true");
-          picked = card;
-          btn.disabled = false;
-          btn.textContent = `「${card.title}」 선택`;
+          </button>`;
+        scene.innerHTML = `
+          <div class="card3d ${mode}-${idx}">
+            <div class="face front">${isRec ? `<div class="rec-frame">${innerHtml}</div>` : innerHtml}</div>
+            <div class="face back"><div class="back-frame"><div class="back-medal"><img src="../public/assets/zelda/adventure-emblem.webp" alt="" /></div><span class="back-label">HYRULE</span></div></div>
+          </div>`;
+        const btn = scene.querySelector("button.card");
+        btn.addEventListener("click", () => {
+          deck.querySelectorAll("button.card").forEach((b) => { b.setAttribute("aria-pressed", "false"); b.querySelector(".pick-bar").textContent = "선택하기"; });
+          btn.setAttribute("aria-pressed", "true");
+          btn.querySelector(".pick-bar").textContent = "선택됨";
+          picked = c;
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = `${c.title} · 이 갈래로 시작`;
         });
-        deck.appendChild(el);
+        deck.appendChild(scene);
       });
-      fanNext = false;
     }
 
     shuffleBtn.addEventListener("click", () => {
-      const cards = deck.querySelectorAll(".card");
-      cards.forEach((el, idx) => el.classList.add(`gather-${Math.min(idx, 2)}`));
       shuffleBtn.disabled = true;
+      deck.querySelectorAll(".card3d").forEach((el, idx) => { el.className = `card3d gather-${idx}`; });
       setTimeout(() => {
-        const list = stages[current].cards;
-        if (list.length > 1) list.push(list.shift());
-        fanNext = true;
-        render();
+        cards.push(cards.shift());
+        render("fan");
         shuffleBtn.disabled = false;
-      }, 230);
+      }, 280);
     });
-
-    btn.addEventListener("click", () => {
-      if (!picked) return;
-      current = picked.next;
-      render();
-    });
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      current = "start";
-      render();
-    });
-    render();
+    confirmBtn.addEventListener("click", () => { if (picked) alert(`「${picked.title}」 선택!`); });
+    render("deal");
   </script>
 </body>
 </html>
