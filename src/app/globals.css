@@ -104,6 +104,114 @@
     }
   }
 
+  /* 진짜 카드 섞기 1단계: 가운데 덱으로 모이며 교차 셔플 (모바일=상하, 데스크톱=좌우) */
+  @keyframes zhp-shuffle-gather-0-v {
+    0% { transform: translateY(0) rotate(0deg) scale(1); }
+    55% { transform: translateY(88%) rotate(-5deg) scale(0.93); }
+    80% { transform: translateY(72%) translateX(-14px) rotate(4deg) scale(0.94); }
+    100% { transform: translateY(82%) rotate(-2deg) scale(0.93); }
+  }
+  @keyframes zhp-shuffle-gather-1-v {
+    0% { transform: translateY(0) rotate(0deg) scale(1); }
+    45% { transform: translateX(14px) rotate(4deg) scale(0.96); }
+    78% { transform: translateX(-10px) rotate(-3deg) scale(0.95); }
+    100% { transform: translateX(0) rotate(1deg) scale(0.95); }
+  }
+  @keyframes zhp-shuffle-gather-2-v {
+    0% { transform: translateY(0) rotate(0deg) scale(1); }
+    55% { transform: translateY(-88%) rotate(5deg) scale(0.93); }
+    80% { transform: translateY(-72%) translateX(14px) rotate(-4deg) scale(0.94); }
+    100% { transform: translateY(-82%) rotate(2deg) scale(0.93); }
+  }
+
+  @keyframes zhp-shuffle-gather-0-h {
+    0% { transform: translateX(0) rotate(0deg) scale(1); }
+    55% { transform: translateX(92%) rotate(-7deg) scale(0.92); }
+    80% { transform: translateX(78%) translateY(-10px) rotate(5deg) scale(0.94); }
+    100% { transform: translateX(88%) rotate(-3deg) scale(0.92); }
+  }
+  @keyframes zhp-shuffle-gather-1-h {
+    0% { transform: translateY(0) rotate(0deg) scale(1); }
+    45% { transform: translateY(-10px) rotate(5deg) scale(0.96); }
+    78% { transform: translateY(6px) rotate(-4deg) scale(0.95); }
+    100% { transform: translateY(-2px) rotate(2deg) scale(0.95); }
+  }
+  @keyframes zhp-shuffle-gather-2-h {
+    0% { transform: translateX(0) rotate(0deg) scale(1); }
+    55% { transform: translateX(-92%) rotate(7deg) scale(0.92); }
+    80% { transform: translateX(-78%) translateY(10px) rotate(-5deg) scale(0.94); }
+    100% { transform: translateX(-88%) rotate(3deg) scale(0.92); }
+  }
+
+  /* 진짜 카드 섞기 2단계: 가운데 덱에서 3D 플립하며 부채꼴로 착-착-착 펼치기 */
+  @keyframes zhp-shuffle-fan-0-v {
+    0% { opacity: 0.7; transform: translateY(72%) rotate(-5deg) rotateX(20deg) scale(0.9); }
+    100% { opacity: 1; transform: translateY(0) rotate(0deg) rotateX(0deg) scale(1); }
+  }
+  @keyframes zhp-shuffle-fan-1-v {
+    0% { opacity: 0.75; transform: translateY(6px) rotate(3deg) rotateX(-24deg) scale(0.91); }
+    100% { opacity: 1; transform: translateY(0) rotate(0deg) rotateX(0deg) scale(1); }
+  }
+  @keyframes zhp-shuffle-fan-2-v {
+    0% { opacity: 0.7; transform: translateY(-72%) rotate(5deg) rotateX(-20deg) scale(0.9); }
+    100% { opacity: 1; transform: translateY(0) rotate(0deg) rotateX(0deg) scale(1); }
+  }
+
+  @keyframes zhp-shuffle-fan-0-h {
+    0% { opacity: 0.7; transform: translateX(78%) rotate(-8deg) rotateY(-32deg) scale(0.88); }
+    100% { opacity: 1; transform: translateX(0) rotate(0deg) rotateY(0deg) scale(1); }
+  }
+  @keyframes zhp-shuffle-fan-1-h {
+    0% { opacity: 0.75; transform: translateY(-10px) rotate(4deg) rotateY(36deg) scale(0.9); }
+    100% { opacity: 1; transform: translateY(0) rotate(0deg) rotateY(0deg) scale(1); }
+  }
+  @keyframes zhp-shuffle-fan-2-h {
+    0% { opacity: 0.7; transform: translateX(-78%) rotate(8deg) rotateY(32deg) scale(0.88); }
+    100% { opacity: 1; transform: translateX(0) rotate(0deg) rotateY(0deg) scale(1); }
+  }
+
+  .zhp-card-deck {
+    perspective: 960px;
+  }
+
+  .zhp-shuffle-gather-0 {
+    z-index: 3;
+    animation: zhp-shuffle-gather-0-v 240ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    will-change: transform;
+  }
+  .zhp-shuffle-gather-1 {
+    z-index: 2;
+    animation: zhp-shuffle-gather-1-v 240ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    will-change: transform;
+  }
+  .zhp-shuffle-gather-2 {
+    z-index: 1;
+    animation: zhp-shuffle-gather-2-v 240ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    will-change: transform;
+  }
+
+  .zhp-shuffle-fan-0 {
+    animation: zhp-shuffle-fan-0-v 320ms cubic-bezier(0.18, 0.9, 0.28, 1) 0ms both;
+    will-change: transform, opacity;
+  }
+  .zhp-shuffle-fan-1 {
+    animation: zhp-shuffle-fan-1-v 320ms cubic-bezier(0.18, 0.9, 0.28, 1) 55ms both;
+    will-change: transform, opacity;
+  }
+  .zhp-shuffle-fan-2 {
+    animation: zhp-shuffle-fan-2-v 320ms cubic-bezier(0.18, 0.9, 0.28, 1) 110ms both;
+    will-change: transform, opacity;
+  }
+
+  @media (min-width: 640px) {
+    .zhp-shuffle-gather-0 { animation-name: zhp-shuffle-gather-0-h; }
+    .zhp-shuffle-gather-1 { animation-name: zhp-shuffle-gather-1-h; }
+    .zhp-shuffle-gather-2 { animation-name: zhp-shuffle-gather-2-h; }
+    .zhp-shuffle-fan-0 { animation-name: zhp-shuffle-fan-0-h; }
+    .zhp-shuffle-fan-1 { animation-name: zhp-shuffle-fan-1-h; }
+    .zhp-shuffle-fan-2 { animation-name: zhp-shuffle-fan-2-h; }
+  }
+
   @keyframes zhp-hint-in {
     from {
       opacity: 0;

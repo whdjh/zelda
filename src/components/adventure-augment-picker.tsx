@@ -57,6 +57,12 @@ const CARD_TONE: Record<
 };
 
 const DEAL_DELAY_CLASSES = ["zhp-card-deal-0", "zhp-card-deal-1", "zhp-card-deal-2"] as const;
+const GATHER_CLASSES = [
+  "zhp-shuffle-gather-0",
+  "zhp-shuffle-gather-1",
+  "zhp-shuffle-gather-2",
+] as const;
+const FAN_CLASSES = ["zhp-shuffle-fan-0", "zhp-shuffle-fan-1", "zhp-shuffle-fan-2"] as const;
 
 export function AdventureAugmentPicker({
   choices,
@@ -94,16 +100,19 @@ export function AdventureAugmentPicker({
       <div
         role="radiogroup"
         aria-label={t.guide.chooseBranchTitle}
-        className={`grid flex-1 grid-cols-1 content-center gap-x3 transition-all duration-150 sm:grid-cols-3 sm:content-stretch ${
-          isShuffling ? "scale-[0.98] opacity-55" : "scale-100 opacity-100"
-        }`}
+        className="zhp-card-deck grid flex-1 grid-cols-1 content-center gap-x3 sm:grid-cols-3 sm:content-stretch"
       >
         {choices.map((choice, index) => {
           const isSelected = choice.id === selectedId;
           const isRecommended = index === 0;
           const tone = CARD_TONE[choice.category];
           const categoryLabel = t.guide.categoryLabels[choice.category];
-          const dealDelayClass = DEAL_DELAY_CLASSES[index] ?? "zhp-card-deal-2";
+          const slotIndex = Math.min(index, 2);
+          const motionClass = isShuffling
+            ? GATHER_CLASSES[slotIndex]
+            : shuffleRound > 0
+              ? FAN_CLASSES[slotIndex]
+              : `zhp-card-deal ${DEAL_DELAY_CLASSES[slotIndex]}`;
 
           const cardButton = (
             <button
@@ -207,7 +216,7 @@ export function AdventureAugmentPicker({
             return (
               <div
                 key={`${shuffleRound}-${choice.id}`}
-                className={`zhp-card-deal ${dealDelayClass} zhp-recommended-frame transition-transform duration-150 ${
+                className={`${motionClass} zhp-recommended-frame transition-transform duration-150 ${
                   isSelected ? "sm:-translate-y-1" : "sm:hover:-translate-y-0.5"
                 }`}
               >
@@ -219,7 +228,7 @@ export function AdventureAugmentPicker({
           return (
             <div
               key={`${shuffleRound}-${choice.id}`}
-              className={`zhp-card-deal ${dealDelayClass} flex`}
+              className={`${motionClass} flex`}
             >
               {cardButton}
             </div>

@@ -119,7 +119,10 @@ export function AdventureShell() {
 
   async function handleShuffle() {
     const nextStep = (shuffleStep % 999) + 1;
-    const ok = await session.shuffleChoices(nextStep);
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ok = await session.shuffleChoices(nextStep, reduceMotion ? 0 : 230);
     if (ok) {
       setShuffleStep(nextStep);
       setSelectedChoiceId(null);

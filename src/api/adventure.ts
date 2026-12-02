@@ -195,11 +195,20 @@ export function useAdventureSession(adventureId: string | null | undefined) {
   );
 
   const shuffleChoices = useCallback(
-    async (shuffleStep: number): Promise<boolean> => {
+    async (shuffleStep: number, minDurationMs: number = 0): Promise<boolean> => {
       if (!adventureId) return false;
       setPendingAction({ kind: "shuffle" });
       try {
-        const payload = await adventureApi.shuffleChoices({ adventureId, shuffleStep });
+        const beat =
+          minDurationMs > 0
+            ? new Promise<void>((resolve) => {
+                window.setTimeout(resolve, minDurationMs);
+              })
+            : Promise.resolve();
+        const [payload] = await Promise.all([
+          adventureApi.shuffleChoices({ adventureId, shuffleStep }),
+          beat,
+        ]);
         commitPayload(payload);
         return true;
       } catch {
