@@ -70,8 +70,12 @@ export function AdventureLoginCard({
       <div className="mb-x5 flex items-center gap-x3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/zelda/ocarina.png"
+          src="/assets/zelda/ocarina.webp"
           alt=""
+          width={48}
+          height={48}
+          decoding="async"
+          fetchPriority="high"
           className="h-12 w-12 shrink-0 rounded-r3 object-cover"
         />
         <h1 className="t6-bold text-fg-neutral">{t.login.title}</h1>

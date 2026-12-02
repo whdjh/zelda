@@ -40,10 +40,10 @@ export interface AdventureCatalog {
 }
 
 const ICONS = {
-  emblem: "/assets/zelda/adventure-emblem.png",
-  combat: "/assets/zelda/sword-shield.png",
-  safety: "/assets/zelda/fairy-bottle.png",
-  utility: "/assets/zelda/ocarina.png",
+  emblem: "/assets/zelda/adventure-emblem.webp",
+  combat: "/assets/zelda/sword-shield.webp",
+  safety: "/assets/zelda/fairy-bottle.webp",
+  utility: "/assets/zelda/ocarina.webp",
 } as const;
 
 // Switch 2 리메이크 《시간의 오카리나》 전체 카탈로그 (라이트 유저 무스트레스 완주 · 보스 완화 중심)

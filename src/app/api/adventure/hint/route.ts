@@ -2,11 +2,7 @@ import type { NextRequest } from "next/server";
 import type { AdventurePayload, RevealHintRequest } from "@/api/types";
 import { validateAdventureId } from "@/lib/adventure-id";
 import { applyRevealHint, buildAdventureView } from "@/server/adventure-engine";
-import {
-  readAdventureCatalog,
-  readAdventureState,
-  writeAdventureState,
-} from "@/server/adventure-store";
+import { loadAdventureContext, writeAdventureState } from "@/server/adventure-store";
 import { apiFail, apiOk } from "@/server/api-response";
 
 export async function POST(request: NextRequest) {
@@ -28,8 +24,7 @@ export async function POST(request: NextRequest) {
   }
   const topicId = body.topicId?.trim();
 
-  const catalog = await readAdventureCatalog("oot");
-  const current = await readAdventureState(checked.value, catalog);
+  const { catalog, state: current } = await loadAdventureContext(checked.value, "oot");
   const next = applyRevealHint(current, body.mode, catalog, topicId);
   await writeAdventureState(checked.value, next, catalog);
 

@@ -18,8 +18,8 @@
 
 | 파일 | 용도 |
 | --- | --- |
-| `adventure-emblem.png` | 앱 심볼 · 모험 로그인/상태 헤더 |
-| `sword-shield.png` | 메인 직행 증강 카드 |
-| `fairy-bottle.png` | 안전·생존 준비 증강 카드 |
-| `ocarina.png` | 자유 갈래·이동 편의 증강 카드 |
-| `hint-fairy.png` | 스포일러 방지 3단계 힌트 |
+| `adventure-emblem.webp` | 앱 심볼 · 모험 로그인/상태 헤더 |
+| `sword-shield.webp` | 메인 직행 카드 |
+| `fairy-bottle.webp` | 안전·생존 준비 카드 |
+| `ocarina.webp` | 자유 갈래·이동 편의 카드 |
+| `hint-fairy.webp` | 스포일러 방지 3단계 힌트 |

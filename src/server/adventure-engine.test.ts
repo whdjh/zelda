@@ -16,11 +16,11 @@ import {
 import { DEFAULT_OOT_CATALOG, type AdventureCatalog } from "./oot-catalog.ts";
 
 const VALID_ICONS = new Set([
-  "/assets/zelda/adventure-emblem.png",
-  "/assets/zelda/sword-shield.png",
-  "/assets/zelda/fairy-bottle.png",
-  "/assets/zelda/ocarina.png",
-  "/assets/zelda/hint-fairy.png",
+  "/assets/zelda/adventure-emblem.webp",
+  "/assets/zelda/sword-shield.webp",
+  "/assets/zelda/fairy-bottle.webp",
+  "/assets/zelda/ocarina.webp",
+  "/assets/zelda/hint-fairy.webp",
 ]);
 
 function followPath(cardIds: readonly string[], catalog: AdventureCatalog = DEFAULT_OOT_CATALOG): AdventureState {
@@ -325,7 +325,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         category: "main",
         stepLabel: "시작",
         title: "시작",
-        icon: "/assets/zelda/adventure-emblem.png",
+        icon: "/assets/zelda/adventure-emblem.webp",
         steps: ["출발"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563310",
         hintTopics: [],
@@ -340,7 +340,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         category: "main",
         stepLabel: "메인",
         title: "도동고의 동굴",
-        icon: "/assets/zelda/sword-shield.png",
+        icon: "/assets/zelda/sword-shield.webp",
         steps: ["폭탄 확보"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563393",
         hintTopics: [],
@@ -355,7 +355,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         category: "utility",
         stepLabel: "낮은 우선순위",
         title: "미니게임",
-        icon: "/assets/zelda/ocarina.png",
+        icon: "/assets/zelda/ocarina.webp",
         steps: ["사격장"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563310",
         hintTopics: [],
@@ -370,7 +370,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         category: "safety",
         stepLabel: "높은 추천",
         title: "대요정의 샘",
-        icon: "/assets/zelda/fairy-bottle.png",
+        icon: "/assets/zelda/fairy-bottle.webp",
         steps: ["회전 베기 획득"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563324",
         hintTopics: [],
@@ -385,7 +385,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         category: "utility",
         stepLabel: "시점 추천",
         title: "에포나의 노래",
-        icon: "/assets/zelda/ocarina.png",
+        icon: "/assets/zelda/ocarina.webp",
         steps: ["말 호출 노래"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563310",
         hintTopics: [],

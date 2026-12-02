@@ -32,8 +32,11 @@ export function AdventureAccountSheet({
                 <div className="flex items-center gap-x3 rounded-r3 bg-bg-neutral-muted p-x4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/assets/zelda/ocarina.png"
+                    src="/assets/zelda/ocarina.webp"
                     alt=""
+                    width={44}
+                    height={44}
+                    decoding="async"
                     className="h-11 w-11 shrink-0 rounded-r3 object-cover"
                   />
                   <p className="t5-bold text-fg-neutral">{adventureId}</p>

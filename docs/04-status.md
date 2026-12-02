@@ -18,6 +18,11 @@
    - [`scripts/sync-supabase-schema.mjs`](../scripts/sync-supabase-schema.mjs) (`npm run sync:schema`)로 [`supabase/schema.sql`](../supabase/schema.sql)에 `era`, `requires_any_flags`, `is_ending` 컬럼과 32장/195개 힌트 시드를 자동 동기화.
    - [`src/components/adventure-shell.tsx`](../src/components/adventure-shell.tsx): 헤더 시대·정령석/메달 진행 배지 및 엔딩 완주 축하 상태 추가, [`mockups/01-card-choice.html`](../mockups/01-card-choice.html) 최신 시안 반영.
 
+5. **성능 최적화 & 경량화 완료**:
+   - 자체 젤다 아이콘 5종을 160×160 WebP로 최적화(299KB → 11KB, -96%) + 불변 캐시 헤더(`max-age=31536000, immutable`).
+   - 미사용 `@playwright/test` 및 과잉 상태 라이브러리 `@tanstack/react-query` 제거 → 네이티브 `useState` + `sessionStorage` 0ms 스냅샷으로 전환.
+   - `/` 홈 정적 프리렌더링(`○ Static`), `AdventureAccountSheet`(`BottomSheet`) 클릭 시 지연 로드(`next/dynamic`), Supabase 싱글톤 클라이언트 + 읽기 전용 카탈로그 5분 TTL 인메모리 캐시 + 콜드 로드 병렬 조회(`loadAdventureContext`) 적용.
+
 ## 다음 단계
 
 1. Supabase SQL Editor에서 [`supabase/schema.sql`](../supabase/schema.sql)을 재실행해 32장 카드·195개 힌트 시드 반영.

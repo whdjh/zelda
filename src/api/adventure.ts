@@ -1,8 +1,4 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "./client";
 import type {
   AdventurePayload,
@@ -13,10 +9,7 @@ import type {
   ShuffleChoicesRequest,
 } from "./types";
 
-export const adventureKeys = {
-  all: ["adventure"] as const,
-  detail: (adventureId: string) => ["adventure", adventureId] as const,
-};
+const SNAPSHOT_PREFIX = "zelda-highpass:snapshot:";
 
 export const adventureApi = {
   load: (adventureId: string, signal?: AbortSignal) =>
@@ -47,63 +40,200 @@ export const adventureApi = {
     }),
 };
 
-export function useAdventureQuery(adventureId: string | null | undefined) {
-  return useQuery({
-    queryKey: adventureKeys.detail(adventureId ?? ""),
-    queryFn: ({ signal }) => adventureApi.load(adventureId!, signal),
-    enabled: Boolean(adventureId),
-  });
+function readSnapshot(adventureId: string): AdventurePayload | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(`${SNAPSHOT_PREFIX}${adventureId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<AdventurePayload>;
+    if (parsed.adventureId === adventureId && parsed.view?.card?.id) {
+      return parsed as AdventurePayload;
+    }
+  } catch {
+    // 손상된 세션 캐시는 무시하고 서버 재조회
+  }
+  return null;
 }
 
-export function useLoginAdventureMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (adventureId: string) => adventureApi.load(adventureId),
-    onSuccess: (payload) => {
-      queryClient.setQueryData(adventureKeys.detail(payload.adventureId), payload);
-    },
-  });
+function writeSnapshot(payload: AdventurePayload): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(
+      `${SNAPSHOT_PREFIX}${payload.adventureId}`,
+      JSON.stringify(payload),
+    );
+  } catch {
+    // 프라이빗 모드 등 저장 불가 환경 무시
+  }
 }
 
-export function useSelectNextCardMutation(adventureId: string | null | undefined) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (nextCardId: string) =>
-      adventureApi.selectNext({ adventureId: adventureId!, nextCardId }),
-    onSuccess: (payload) => {
-      queryClient.setQueryData(adventureKeys.detail(payload.adventureId), payload);
-    },
-  });
-}
+export type PendingAdventureAction =
+  | { kind: "login" }
+  | { kind: "next"; cardId: string }
+  | { kind: "back" }
+  | { kind: "hint"; mode: HintRevealMode }
+  | { kind: "shuffle" }
+  | null;
 
-export function useGoBackCardMutation(adventureId: string | null | undefined) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => adventureApi.goBack({ adventureId: adventureId! }),
-    onSuccess: (payload) => {
-      queryClient.setQueryData(adventureKeys.detail(payload.adventureId), payload);
-    },
-  });
-}
+export function useAdventureSession(adventureId: string | null | undefined) {
+  const [state, setState] = useState<{
+    payload: AdventurePayload | null;
+    failedId: string | null;
+  }>({ payload: null, failedId: null });
+  const [pendingAction, setPendingAction] = useState<PendingAdventureAction>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+  const versionRef = useRef(0);
 
-export function useRevealHintMutation(adventureId: string | null | undefined) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ mode, topicId }: { mode: HintRevealMode; topicId?: string }) =>
-      adventureApi.revealHint({ adventureId: adventureId!, mode, topicId }),
-    onSuccess: (payload) => {
-      queryClient.setQueryData(adventureKeys.detail(payload.adventureId), payload);
-    },
-  });
-}
+  const activeData =
+    typeof adventureId === "string"
+      ? state.payload?.adventureId === adventureId
+        ? state.payload
+        : readSnapshot(adventureId)
+      : null;
 
-export function useShuffleChoicesMutation(adventureId: string | null | undefined) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (shuffleStep: number) =>
-      adventureApi.shuffleChoices({ adventureId: adventureId!, shuffleStep }),
-    onSuccess: (payload) => {
-      queryClient.setQueryData(adventureKeys.detail(payload.adventureId), payload);
+  const isError =
+    typeof adventureId === "string" && !activeData && state.failedId === adventureId;
+  const isInitialLoading =
+    typeof adventureId === "string" && !activeData && !isError;
+
+  useEffect(() => {
+    if (!adventureId) return;
+
+    // 방금 로그인으로 막 받아온 최신 데이터가 이미 메모리에 있고 수동 재시도가 아니면 중복 GET 생략
+    if (reloadTick === 0 && state.payload?.adventureId === adventureId) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const requestVersion = ++versionRef.current;
+
+    adventureApi
+      .load(adventureId, controller.signal)
+      .then((payload) => {
+        if (controller.signal.aborted || versionRef.current !== requestVersion) return;
+        writeSnapshot(payload);
+        setState({ payload, failedId: null });
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted || versionRef.current !== requestVersion) return;
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setState((prev) => ({
+          payload: prev.payload?.adventureId === adventureId ? prev.payload : null,
+          failedId: adventureId,
+        }));
+      });
+
+    return () => controller.abort();
+  }, [adventureId, reloadTick, state.payload?.adventureId]);
+
+  const commitPayload = useCallback((payload: AdventurePayload) => {
+    versionRef.current += 1;
+    writeSnapshot(payload);
+    setState({ payload, failedId: null });
+  }, []);
+
+  const login = useCallback(
+    async (id: string): Promise<AdventurePayload> => {
+      setPendingAction({ kind: "login" });
+      try {
+        const payload = await adventureApi.load(id);
+        commitPayload(payload);
+        return payload;
+      } finally {
+        setPendingAction(null);
+      }
     },
-  });
+    [commitPayload],
+  );
+
+  const selectNext = useCallback(
+    async (nextCardId: string): Promise<boolean> => {
+      if (!adventureId) return false;
+      setPendingAction({ kind: "next", cardId: nextCardId });
+      try {
+        const payload = await adventureApi.selectNext({ adventureId, nextCardId });
+        commitPayload(payload);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        setPendingAction(null);
+      }
+    },
+    [adventureId, commitPayload],
+  );
+
+  const goBack = useCallback(async (): Promise<boolean> => {
+    if (!adventureId) return false;
+    setPendingAction({ kind: "back" });
+    try {
+      const payload = await adventureApi.goBack({ adventureId });
+      commitPayload(payload);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setPendingAction(null);
+    }
+  }, [adventureId, commitPayload]);
+
+  const revealHint = useCallback(
+    async (mode: HintRevealMode, topicId?: string): Promise<boolean> => {
+      if (!adventureId) return false;
+      setPendingAction({ kind: "hint", mode });
+      try {
+        const payload = await adventureApi.revealHint({ adventureId, mode, topicId });
+        commitPayload(payload);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        setPendingAction(null);
+      }
+    },
+    [adventureId, commitPayload],
+  );
+
+  const shuffleChoices = useCallback(
+    async (shuffleStep: number): Promise<boolean> => {
+      if (!adventureId) return false;
+      setPendingAction({ kind: "shuffle" });
+      try {
+        const payload = await adventureApi.shuffleChoices({ adventureId, shuffleStep });
+        commitPayload(payload);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        setPendingAction(null);
+      }
+    },
+    [adventureId, commitPayload],
+  );
+
+  const retry = useCallback(() => {
+    setState((prev) => ({ ...prev, failedId: null }));
+    setReloadTick((n) => n + 1);
+  }, []);
+
+  const clear = useCallback(() => {
+    versionRef.current += 1;
+    setState({ payload: null, failedId: null });
+    setPendingAction(null);
+  }, []);
+
+  return {
+    data: activeData,
+    isInitialLoading,
+    isError,
+    pendingAction,
+    isMutating: pendingAction !== null,
+    login,
+    selectNext,
+    goBack,
+    revealHint,
+    shuffleChoices,
+    retry,
+    clear,
+  };
 }

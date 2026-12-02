@@ -64,8 +64,11 @@ export function AdventureHintPanel({
       <div className="mb-x3 flex items-center gap-x2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/zelda/hint-fairy.png"
+          src="/assets/zelda/hint-fairy.webp"
           alt=""
+          width={32}
+          height={32}
+          decoding="async"
           className="h-8 w-8 shrink-0 rounded-r2 object-cover"
         />
         <p className="t3-bold text-fg-neutral">{activeTopic.question}</p>

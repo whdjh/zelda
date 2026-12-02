@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import type { AdventurePayload, ShuffleChoicesRequest } from "@/api/types";
 import { validateAdventureId } from "@/lib/adventure-id";
 import { buildAdventureView } from "@/server/adventure-engine";
-import { readAdventureCatalog, readAdventureState } from "@/server/adventure-store";
+import { loadAdventureContext } from "@/server/adventure-store";
 import { apiFail, apiOk } from "@/server/api-response";
 
 export async function POST(request: NextRequest) {
@@ -21,8 +21,7 @@ export async function POST(request: NextRequest) {
     return apiFail("invalid_request", 400);
   }
 
-  const catalog = await readAdventureCatalog("oot");
-  const current = await readAdventureState(checked.value, catalog);
+  const { catalog, state: current } = await loadAdventureContext(checked.value, "oot");
 
   return apiOk<AdventurePayload>({
     adventureId: checked.value,

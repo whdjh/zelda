@@ -126,6 +126,9 @@ export function AdventureAugmentPicker({
                     <img
                       src={choice.icon}
                       alt=""
+                      width={80}
+                      height={80}
+                      decoding="async"
                       className="h-full w-full rounded-r3 object-cover"
                     />
                   </div>

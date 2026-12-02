@@ -1,15 +1,9 @@
 "use client";
 
 import { ActionButton, ProgressCircle } from "@seed-design/react";
+import dynamic from "next/dynamic";
 import { type CSSProperties, useState, useSyncExternalStore } from "react";
-import {
-  useAdventureQuery,
-  useGoBackCardMutation,
-  useLoginAdventureMutation,
-  useRevealHintMutation,
-  useSelectNextCardMutation,
-  useShuffleChoicesMutation,
-} from "@/api/adventure";
+import { useAdventureSession } from "@/api/adventure";
 import { ApiError } from "@/api/client";
 import type { ApiErrorCode, HintRevealMode } from "@/api/types";
 import { getMessages } from "@/i18n";
@@ -20,11 +14,16 @@ import {
   saveStoredAdventure,
   validateAdventureId,
 } from "@/lib/adventure-id";
-import { AdventureAccountSheet } from "./adventure-account-sheet";
 import { AdventureAugmentPicker } from "./adventure-augment-picker";
 import { AdventureHintPanel } from "./adventure-hint-panel";
 import { AdventureLoadingSkeleton, AdventureLoginCard } from "./adventure-login";
 import { renderLoadingLabel } from "./loading-label";
+
+// 계정 시트(BottomSheet/Portal/Drawer)는 헤더 버튼을 눌렀을 때만 지연 로드해 초기 번들을 최소화한다.
+const AdventureAccountSheet = dynamic(
+  () => import("./adventure-account-sheet").then((mod) => mod.AdventureAccountSheet),
+  { ssr: false },
+);
 
 const LOCAL_EVENT = "zelda-highpass:adventure-id-change";
 const INLINE_SPINNER_STYLE = {
@@ -68,19 +67,8 @@ export function AdventureShell() {
   const [shuffleStep, setShuffleStep] = useState(0);
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
 
-  const adventureQuery = useAdventureQuery(adventureId);
-  const loginMutation = useLoginAdventureMutation();
-  const selectNextMutation = useSelectNextCardMutation(adventureId);
-  const goBackMutation = useGoBackCardMutation(adventureId);
-  const revealHintMutation = useRevealHintMutation(adventureId);
-  const shuffleMutation = useShuffleChoicesMutation(adventureId);
-
-  const isMutating =
-    loginMutation.isPending ||
-    selectNextMutation.isPending ||
-    goBackMutation.isPending ||
-    revealHintMutation.isPending ||
-    shuffleMutation.isPending;
+  const session = useAdventureSession(adventureId);
+  const { pendingAction, isMutating } = session;
 
   function resetCardUiState() {
     setHintOpen(false);
@@ -90,7 +78,7 @@ export function AdventureShell() {
     setShuffleStep(0);
   }
 
-  function handleLoginSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleLoginSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorCode(null);
     const checked = validateAdventureId(input);
@@ -99,53 +87,51 @@ export function AdventureShell() {
       return;
     }
 
-    loginMutation.mutate(checked.value, {
-      onSuccess: (payload) => {
-        saveStoredAdventure(payload.adventureId);
-        resetCardUiState();
-        setInput("");
-        window.dispatchEvent(new Event(LOCAL_EVENT));
-      },
-      onError: (err) => {
-        setErrorCode(err instanceof ApiError ? err.code : "network_error");
-      },
-    });
+    try {
+      const payload = await session.login(checked.value);
+      saveStoredAdventure(payload.adventureId);
+      resetCardUiState();
+      setInput("");
+      window.dispatchEvent(new Event(LOCAL_EVENT));
+    } catch (err) {
+      setErrorCode(err instanceof ApiError ? err.code : "network_error");
+    }
   }
 
   function handleSwitchId() {
     clearStoredAdventure();
+    session.clear();
     setAccountSheetOpen(false);
     resetCardUiState();
     setErrorCode(null);
     window.dispatchEvent(new Event(LOCAL_EVENT));
   }
 
-  function handleSelectNext(nextCardId: string) {
-    selectNextMutation.mutate(nextCardId, { onSuccess: resetCardUiState });
+  async function handleSelectNext(nextCardId: string) {
+    const ok = await session.selectNext(nextCardId);
+    if (ok) resetCardUiState();
   }
 
-  function handleGoBack() {
-    goBackMutation.mutate(undefined, { onSuccess: resetCardUiState });
+  async function handleGoBack() {
+    const ok = await session.goBack();
+    if (ok) resetCardUiState();
   }
 
-  function handleShuffle() {
+  async function handleShuffle() {
     const nextStep = (shuffleStep % 999) + 1;
-    shuffleMutation.mutate(nextStep, {
-      onSuccess: () => {
-        setShuffleStep(nextStep);
-        setSelectedChoiceId(null);
-      },
-    });
+    const ok = await session.shuffleChoices(nextStep);
+    if (ok) {
+      setShuffleStep(nextStep);
+      setSelectedChoiceId(null);
+    }
   }
 
-  function handleRevealHint(mode: HintRevealMode, topicId: string) {
-    revealHintMutation.mutate(
-      { mode, topicId },
-      { onSuccess: () => setShuffleStep(0) },
-    );
+  async function handleRevealHint(mode: HintRevealMode, topicId: string) {
+    const ok = await session.revealHint(mode, topicId);
+    if (ok) setShuffleStep(0);
   }
 
-  if (adventureId === undefined || (adventureId && adventureQuery.isPending)) {
+  if (adventureId === undefined || (adventureId && session.isInitialLoading)) {
     return <AdventureLoadingSkeleton />;
   }
 
@@ -154,7 +140,7 @@ export function AdventureShell() {
       <AdventureLoginCard
         input={input}
         errorCode={errorCode}
-        isPending={loginMutation.isPending}
+        isPending={pendingAction?.kind === "login"}
         onInputChange={(value) => {
           setInput(value);
           if (errorCode) setErrorCode(null);
@@ -164,24 +150,22 @@ export function AdventureShell() {
     );
   }
 
-  if (adventureQuery.isError || !adventureQuery.data) {
+  if (session.isError || !session.data) {
     return (
       <section className="my-auto rounded-r4 border border-stroke-neutral-muted bg-bg-layer-default p-x5">
         <p className="mb-x4 t4-bold text-fg-neutral">{t.error.title}</p>
         <ActionButton
           variant="brandSolid"
           size="medium"
-          loading={adventureQuery.isFetching}
-          disabled={adventureQuery.isFetching}
-          onClick={() => adventureQuery.refetch()}
+          onClick={session.retry}
         >
-          {renderLoadingLabel(adventureQuery.isFetching, t.error.retry)}
+          {t.error.retry}
         </ActionButton>
       </section>
     );
   }
 
-  const { card, progress, nextChoices, canShuffle, canGoBack } = adventureQuery.data.view;
+  const { card, progress, nextChoices, canShuffle, canGoBack } = session.data.view;
   const hasHints = card.hintTopics.length > 0;
   const activeTopic =
     card.hintTopics.find((topic) => topic.id === selectedTopicId) ?? card.hintTopics[0] ?? null;
@@ -215,7 +199,7 @@ export function AdventureShell() {
               onClick={handleGoBack}
               className="inline-flex items-center gap-x1 t2-regular text-fg-neutral-subtle underline"
             >
-              {goBackMutation.isPending && (
+              {pendingAction?.kind === "back" && (
                 <ProgressCircle.Root
                   size="inherit"
                   tone="neutral"
@@ -239,8 +223,11 @@ export function AdventureShell() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/assets/zelda/ocarina.png"
+            src="/assets/zelda/ocarina.webp"
             alt=""
+            width={28}
+            height={28}
+            decoding="async"
             className="h-7 w-7 shrink-0 rounded-full object-cover"
           />
           <span className="max-w-28 truncate t2-bold text-fg-neutral">{adventureId}</span>
@@ -253,12 +240,12 @@ export function AdventureShell() {
           selectedId={selectedChoiceId}
           canShuffle={canShuffle}
           isMutating={isMutating}
-          isShuffling={shuffleMutation.isPending}
-          isConfirming={selectNextMutation.isPending}
+          isShuffling={pendingAction?.kind === "shuffle"}
+          isConfirming={pendingAction?.kind === "next"}
           onSelectCard={setSelectedChoiceId}
           onShuffle={handleShuffle}
           onConfirm={() => {
-            if (selectedChoiceId) handleSelectNext(selectedChoiceId);
+            if (selectedChoiceId) void handleSelectNext(selectedChoiceId);
           }}
           onBackToGuide={() => {
             setPickingAugment(false);
@@ -272,6 +259,10 @@ export function AdventureShell() {
             <img
               src={card.icon}
               alt=""
+              width={56}
+              height={56}
+              decoding="async"
+              fetchPriority="high"
               className="h-14 w-14 shrink-0 rounded-r3 object-cover"
             />
             <h1 className="t6-bold text-fg-neutral">{card.title}</h1>
@@ -305,9 +296,7 @@ export function AdventureShell() {
               activeTopic={activeTopic}
               referenceUrl={card.referenceUrl}
               isMutating={isMutating}
-              pendingMode={
-                revealHintMutation.isPending ? (revealHintMutation.variables?.mode ?? null) : null
-              }
+              pendingMode={pendingAction?.kind === "hint" ? pendingAction.mode : null}
               onSelectTopic={setSelectedTopicId}
               onReveal={handleRevealHint}
             />
@@ -344,11 +333,11 @@ export function AdventureShell() {
                 variant="brandSolid"
                 size="large"
                 className="flex-1"
-                loading={selectNextMutation.isPending}
+                loading={pendingAction?.kind === "next"}
                 disabled={isMutating}
                 onClick={() => handleSelectNext(singleNext.id)}
               >
-                {renderLoadingLabel(selectNextMutation.isPending, t.guide.complete)}
+                {renderLoadingLabel(pendingAction?.kind === "next", t.guide.complete)}
               </ActionButton>
             ) : card.isEnding ? (
               <p className="flex flex-1 items-center justify-center rounded-r3 bg-bg-warning-weak px-x4 py-x3 t3-bold text-fg-warning-contrast">
@@ -363,12 +352,14 @@ export function AdventureShell() {
         </section>
       )}
 
-      <AdventureAccountSheet
-        adventureId={adventureId}
-        open={accountSheetOpen}
-        onOpenChange={setAccountSheetOpen}
-        onSwitchId={handleSwitchId}
-      />
+      {accountSheetOpen && (
+        <AdventureAccountSheet
+          adventureId={adventureId}
+          open={accountSheetOpen}
+          onOpenChange={setAccountSheetOpen}
+          onSwitchId={handleSwitchId}
+        />
+      )}
     </div>
   );
 }

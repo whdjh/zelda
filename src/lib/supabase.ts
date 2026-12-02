@@ -69,13 +69,21 @@ export function isSupabaseConfigured(): boolean {
   return getSupabaseConfig() !== null;
 }
 
+let cachedClient: { cacheKey: string; client: SupabaseClient } | null = null;
+
 export function createSupabaseClient(): SupabaseClient | null {
   const config = getSupabaseConfig();
   if (!config) return null;
-  return createClient(config.url, config.key, {
+  const cacheKey = `${config.url}|${config.key}`;
+  if (cachedClient && cachedClient.cacheKey === cacheKey) {
+    return cachedClient.client;
+  }
+  const client = createClient(config.url, config.key, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
     },
   });
+  cachedClient = { cacheKey, client };
+  return client;
 }
