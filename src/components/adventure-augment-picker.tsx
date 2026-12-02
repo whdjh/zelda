@@ -7,6 +7,7 @@ import { renderLoadingLabel } from "./loading-label";
 
 interface AdventureAugmentPickerProps {
   choices: readonly ChoiceCardView[];
+  shuffleRound: number;
   selectedId: string | null;
   canShuffle: boolean;
   isMutating: boolean;
@@ -18,12 +19,13 @@ interface AdventureAugmentPickerProps {
   onBackToGuide: () => void;
 }
 
-const AUGMENT_TONE: Record<
+const CARD_TONE: Record<
   CardCategory,
   {
     stripe: string;
     pedestal: string;
     pill: string;
+    selectedBg: string;
     selectedCard: string;
     selectedPill: string;
   }
@@ -32,6 +34,7 @@ const AUGMENT_TONE: Record<
     stripe: "bg-bg-brand-solid",
     pedestal: "bg-bg-brand-weak border-stroke-brand-weak",
     pill: "bg-bg-brand-weak text-fg-brand-contrast",
+    selectedBg: "bg-bg-brand-weak",
     selectedCard: "border-stroke-brand-solid bg-bg-brand-weak shadow-md sm:-translate-y-1",
     selectedPill: "bg-bg-brand-solid text-fg-on-brand-solid",
   },
@@ -39,6 +42,7 @@ const AUGMENT_TONE: Record<
     stripe: "bg-fg-warning",
     pedestal: "bg-bg-warning-weak border-stroke-neutral-muted",
     pill: "bg-bg-warning-weak text-fg-warning-contrast",
+    selectedBg: "bg-bg-warning-weak",
     selectedCard: "border-fg-warning bg-bg-warning-weak shadow-md sm:-translate-y-1",
     selectedPill: "bg-fg-warning text-fg-on-brand-solid",
   },
@@ -46,13 +50,17 @@ const AUGMENT_TONE: Record<
     stripe: "bg-fg-informative",
     pedestal: "bg-bg-informative-weak border-stroke-neutral-muted",
     pill: "bg-bg-informative-weak text-fg-informative-contrast",
+    selectedBg: "bg-bg-informative-weak",
     selectedCard: "border-fg-informative bg-bg-informative-weak shadow-md sm:-translate-y-1",
     selectedPill: "bg-fg-informative text-fg-on-brand-solid",
   },
 };
 
+const DEAL_DELAY_CLASSES = ["zhp-card-deal-0", "zhp-card-deal-1", "zhp-card-deal-2"] as const;
+
 export function AdventureAugmentPicker({
   choices,
+  shuffleRound,
   selectedId,
   canShuffle,
   isMutating,
@@ -67,7 +75,7 @@ export function AdventureAugmentPicker({
   const selectedChoice = choices.find((choice) => choice.id === selectedId) ?? null;
 
   return (
-    <section className="flex flex-1 flex-col rounded-r4 border border-stroke-neutral-muted bg-bg-layer-default p-x5">
+    <section className="zhp-stage-enter flex flex-1 flex-col rounded-r4 border border-stroke-neutral-muted bg-bg-layer-default p-x5">
       <div className="mb-x4 flex items-start justify-between gap-x3">
         <div>
           <h1 className="t6-bold text-fg-neutral">{t.guide.chooseBranchTitle}</h1>
@@ -77,7 +85,7 @@ export function AdventureAugmentPicker({
           type="button"
           disabled={isMutating}
           onClick={onBackToGuide}
-          className="shrink-0 rounded-r2 bg-bg-neutral-muted px-x3 py-x2 t2-bold text-fg-neutral-muted"
+          className="shrink-0 rounded-r2 bg-bg-neutral-muted px-x3 py-x2 t2-bold text-fg-neutral-muted transition-transform active:scale-95"
         >
           {t.guide.augmentBackToGuide}
         </button>
@@ -86,41 +94,59 @@ export function AdventureAugmentPicker({
       <div
         role="radiogroup"
         aria-label={t.guide.chooseBranchTitle}
-        className="grid flex-1 grid-cols-1 content-center gap-x3 sm:grid-cols-3 sm:content-stretch"
+        className={`grid flex-1 grid-cols-1 content-center gap-x3 transition-all duration-150 sm:grid-cols-3 sm:content-stretch ${
+          isShuffling ? "scale-[0.98] opacity-55" : "scale-100 opacity-100"
+        }`}
       >
-        {choices.map((choice) => {
+        {choices.map((choice, index) => {
           const isSelected = choice.id === selectedId;
-          const tone = AUGMENT_TONE[choice.category];
+          const isRecommended = index === 0;
+          const tone = CARD_TONE[choice.category];
           const categoryLabel = t.guide.categoryLabels[choice.category];
+          const dealDelayClass = DEAL_DELAY_CLASSES[index] ?? "zhp-card-deal-2";
 
-          return (
+          const cardButton = (
             <button
-              key={choice.id}
               type="button"
               role="radio"
               aria-checked={isSelected}
               disabled={isMutating}
               onClick={() => onSelectCard(choice.id)}
-              className={`group flex flex-col overflow-hidden rounded-r4 border-2 text-left transition-all sm:text-center ${
-                isSelected
-                  ? tone.selectedCard
-                  : "border-stroke-neutral-muted bg-bg-layer-default hover:border-stroke-neutral-subtle hover:bg-bg-neutral-muted"
+              className={`group flex h-full w-full flex-col overflow-hidden text-left transition-transform duration-150 ease-out active:scale-[0.985] sm:text-center ${
+                isRecommended
+                  ? `zhp-recommended-inner ${
+                      isSelected
+                        ? tone.selectedBg
+                        : "bg-bg-layer-default hover:bg-bg-neutral-muted"
+                    }`
+                  : `rounded-r4 border-2 ${
+                      isSelected
+                        ? tone.selectedCard
+                        : "border-stroke-neutral-muted bg-bg-layer-default hover:border-stroke-neutral-subtle hover:bg-bg-neutral-muted"
+                    }`
               }`}
             >
               <div className={`h-1.5 w-full shrink-0 ${tone.stripe}`} />
 
               <div className="flex flex-1 flex-row items-center gap-x3 p-x4 sm:flex-col sm:justify-between sm:gap-x3 sm:px-x4 sm:py-x5">
                 <div className="flex flex-col items-center gap-x2 sm:w-full">
-                  <span
-                    className={`hidden rounded-full px-x3 py-x1 t1-bold sm:inline-block ${
-                      isSelected ? tone.selectedPill : tone.pill
-                    }`}
-                  >
-                    {categoryLabel}
-                  </span>
+                  <div className="hidden flex-wrap items-center justify-center gap-x1 sm:flex">
+                    {isRecommended && (
+                      <span className="rounded-full bg-bg-warning-weak px-x2 py-0.5 t1-bold text-fg-warning-contrast">
+                        ★ {t.guide.recommendedTag}
+                      </span>
+                    )}
+                    <span
+                      className={`rounded-full px-x3 py-x1 t1-bold ${
+                        isSelected ? tone.selectedPill : tone.pill
+                      }`}
+                    >
+                      {categoryLabel}
+                    </span>
+                  </div>
 
                   <div
-                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-r4 border p-x1 sm:mt-x2 sm:h-20 sm:w-20 ${tone.pedestal}`}
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-r4 border p-x1 transition-transform duration-150 group-hover:scale-105 sm:mt-x2 sm:h-20 sm:w-20 ${tone.pedestal}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -135,7 +161,12 @@ export function AdventureAugmentPicker({
                 </div>
 
                 <div className="min-w-0 flex-1 sm:flex sm:w-full sm:flex-col sm:items-center">
-                  <div className="mb-x1 flex flex-wrap items-center gap-x2 sm:justify-center">
+                  <div className="mb-x1 flex flex-wrap items-center gap-x1 sm:justify-center">
+                    {isRecommended && (
+                      <span className="inline-block rounded-full bg-bg-warning-weak px-x2 py-0.5 t1-bold text-fg-warning-contrast sm:hidden">
+                        ★ {t.guide.recommendedTag}
+                      </span>
+                    )}
                     <span
                       className={`inline-block rounded-full px-x2 py-0.5 t1-bold sm:hidden ${
                         isSelected ? tone.selectedPill : tone.pill
@@ -159,7 +190,7 @@ export function AdventureAugmentPicker({
 
                 <div className="hidden w-full pt-x2 sm:block">
                   <span
-                    className={`inline-flex w-full items-center justify-center rounded-r3 px-x3 py-x2 t2-bold ${
+                    className={`inline-flex w-full items-center justify-center rounded-r3 px-x3 py-x2 t2-bold transition-colors ${
                       isSelected
                         ? tone.selectedPill
                         : "bg-bg-neutral-muted text-fg-neutral-muted"
@@ -170,6 +201,28 @@ export function AdventureAugmentPicker({
                 </div>
               </div>
             </button>
+          );
+
+          if (isRecommended) {
+            return (
+              <div
+                key={`${shuffleRound}-${choice.id}`}
+                className={`zhp-card-deal ${dealDelayClass} zhp-recommended-frame transition-transform duration-150 ${
+                  isSelected ? "sm:-translate-y-1" : "sm:hover:-translate-y-0.5"
+                }`}
+              >
+                {cardButton}
+              </div>
+            );
+          }
+
+          return (
+            <div
+              key={`${shuffleRound}-${choice.id}`}
+              className={`zhp-card-deal ${dealDelayClass} flex`}
+            >
+              {cardButton}
+            </div>
           );
         })}
       </div>

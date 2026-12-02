@@ -81,11 +81,158 @@
     margin-inline: auto;
   }
 
+  /* 60fps GPU 전용 애니메이션 (transform / opacity만 사용해 레이아웃 리플로우 0) */
+  @keyframes zhp-stage-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes zhp-card-deal {
+    0% {
+      opacity: 0;
+      transform: translateY(14px) scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes zhp-hint-in {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes zhp-border-orbit {
+    from {
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+    to {
+      transform: translate(-50%, -50%) rotate(360deg);
+    }
+  }
+
+  @keyframes zhp-sheen-sweep {
+    0%, 62% {
+      transform: translateX(-140%) skewX(-18deg);
+      opacity: 0;
+    }
+    70% {
+      opacity: 0.7;
+    }
+    88% {
+      transform: translateX(160%) skewX(-18deg);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(160%) skewX(-18deg);
+      opacity: 0;
+    }
+  }
+
+  .zhp-stage-enter {
+    animation: zhp-stage-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .zhp-hint-enter {
+    animation: zhp-hint-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .zhp-card-deal {
+    animation: zhp-card-deal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .zhp-card-deal-0 { animation-delay: 0ms; }
+  .zhp-card-deal-1 { animation-delay: 55ms; }
+  .zhp-card-deal-2 { animation-delay: 110ms; }
+
+  /* 롤 추천 카드 느낌의 GPU 회전 빛 테두리 (코키리 에메랄드 × 트라이포스 골드) */
+  .zhp-recommended-frame {
+    position: relative;
+    padding: 2px;
+    border-radius: 18px;
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow:
+      0 6px 20px rgba(22, 121, 79, 0.14),
+      0 0 0 1px rgba(216, 167, 53, 0.28);
+  }
+
+  .zhp-recommended-frame::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 240%;
+    aspect-ratio: 1;
+    z-index: 0;
+    pointer-events: none;
+    background: conic-gradient(
+      from 0deg,
+      rgba(22, 121, 79, 0.18) 0deg,
+      #16794f 45deg,
+      #d8a735 95deg,
+      #fff2b8 118deg,
+      #16794f 155deg,
+      rgba(22, 121, 79, 0.16) 220deg,
+      #e2b94c 290deg,
+      rgba(22, 121, 79, 0.18) 360deg
+    );
+    animation: zhp-border-orbit 3.6s linear infinite;
+    will-change: transform;
+  }
+
+  .zhp-recommended-inner {
+    position: relative;
+    z-index: 1;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .zhp-recommended-inner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgba(255, 249, 224, 0.65) 50%,
+      transparent 65%
+    );
+    animation: zhp-sheen-sweep 4.4s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+
+    .zhp-recommended-frame::before {
+      animation: none !important;
+      background: linear-gradient(135deg, #16794f, #d8a735);
+    }
+
+    .zhp-recommended-inner::after {
+      display: none;
     }
   }
 }

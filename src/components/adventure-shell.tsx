@@ -237,6 +237,7 @@ export function AdventureShell() {
       {showAugmentStage ? (
         <AdventureAugmentPicker
           choices={nextChoices}
+          shuffleRound={shuffleStep}
           selectedId={selectedChoiceId}
           canShuffle={canShuffle}
           isMutating={isMutating}
@@ -253,7 +254,10 @@ export function AdventureShell() {
           }}
         />
       ) : (
-        <section className="flex flex-1 flex-col rounded-r4 border border-stroke-neutral-muted bg-bg-layer-default p-x5">
+        <section
+          key={card.id}
+          className="zhp-stage-enter flex flex-1 flex-col rounded-r4 border border-stroke-neutral-muted bg-bg-layer-default p-x5"
+        >
           <div className="mb-x4 flex items-center gap-x3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

@@ -39,6 +39,7 @@ export const ko = {
     augmentConfirmSelected: "이 갈래로 시작",
     augmentSelectedBadge: "선택됨",
     augmentSelectPrompt: "선택하기",
+    recommendedTag: "추천",
     shuffleChoices: "다시 뽑기",
     prevStep: "이전으로",
     nextPending: "직접 플레이 검증 후 다음 갈래가 이어집니다.",

@@ -30,7 +30,7 @@ export function AdventureHintPanel({
   const allHintsRevealed = !activeTopic.hasMoreHints && activeTopic.revealedHints.length > 0;
 
   return (
-    <div className="mb-x4 rounded-r3 border border-stroke-neutral-muted bg-bg-neutral-muted p-x4">
+    <div className="zhp-hint-enter mb-x4 rounded-r3 border border-stroke-neutral-muted bg-bg-neutral-muted p-x4">
       {topics.length > 1 && (
         <div className="mb-x3">
           <p className="mb-x2 t2-bold text-fg-neutral-muted">{t.guide.chooseHintTopic}</p>
@@ -81,8 +81,8 @@ export function AdventureHintPanel({
               key={hint.id}
               className={
                 hint.isSolution
-                  ? "rounded-r3 bg-bg-warning-weak p-x3"
-                  : "rounded-r3 bg-bg-layer-default p-x3"
+                  ? "zhp-hint-enter rounded-r3 bg-bg-warning-weak p-x3"
+                  : "zhp-hint-enter rounded-r3 bg-bg-layer-default p-x3"
               }
             >
               <p
