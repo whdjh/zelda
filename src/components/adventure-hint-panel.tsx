@@ -1,0 +1,130 @@
+"use client";
+
+import { ActionButton } from "@seed-design/react";
+import type { HintRevealMode, HintTopicView } from "@/api/types";
+import { getMessages } from "@/i18n";
+import { renderLoadingLabel } from "./loading-label";
+
+interface AdventureHintPanelProps {
+  topics: readonly HintTopicView[];
+  activeTopic: HintTopicView;
+  isMutating: boolean;
+  pendingMode: HintRevealMode | null;
+  onSelectTopic: (topicId: string) => void;
+  onReveal: (mode: HintRevealMode, topicId: string) => void;
+}
+
+export function AdventureHintPanel({
+  topics,
+  activeTopic,
+  isMutating,
+  pendingMode,
+  onSelectTopic,
+  onReveal,
+}: AdventureHintPanelProps) {
+  const t = getMessages();
+  const isNextLoading = pendingMode === "next";
+  const isAllLoading = pendingMode === "all";
+
+  return (
+    <div className="mb-x4 rounded-r3 border border-stroke-neutral-muted bg-bg-neutral-muted p-x4">
+      {topics.length > 1 && (
+        <div className="mb-x3">
+          <p className="mb-x2 t2-bold text-fg-neutral-muted">{t.guide.chooseHintTopic}</p>
+          <div
+            role="group"
+            aria-label={t.guide.chooseHintTopic}
+            className="flex flex-wrap gap-x2"
+          >
+            {topics.map((topic) => {
+              const isSelected = topic.id === activeTopic.id;
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => onSelectTopic(topic.id)}
+                  className={
+                    isSelected
+                      ? "min-h-9 rounded-full border border-stroke-brand-solid bg-bg-brand-weak px-x3 py-x1 t2-bold text-fg-brand-contrast"
+                      : "min-h-9 rounded-full border border-stroke-neutral-muted bg-bg-layer-default px-x3 py-x1 t2-regular text-fg-neutral-muted"
+                  }
+                >
+                  {topic.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="mb-x3 flex items-center gap-x2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/assets/zelda/hint-fairy.png"
+          alt=""
+          className="h-8 w-8 shrink-0 rounded-r2 object-cover"
+        />
+        <p className="t3-bold text-fg-neutral">{activeTopic.question}</p>
+      </div>
+
+      {activeTopic.revealedHints.length > 0 && (
+        <ol className="mb-x3 flex flex-col gap-x2" aria-live="polite">
+          {activeTopic.revealedHints.map((hint) => (
+            <li
+              key={hint.id}
+              className={
+                hint.isSolution
+                  ? "rounded-r3 bg-bg-warning-weak p-x3"
+                  : "rounded-r3 bg-bg-layer-default p-x3"
+              }
+            >
+              <p
+                className={
+                  hint.isSolution
+                    ? "mb-x1 t2-bold text-fg-warning-contrast"
+                    : "mb-x1 t2-bold text-fg-informative"
+                }
+              >
+                {hint.label}
+              </p>
+              <p className="t3-regular text-fg-neutral">{hint.text}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {activeTopic.hasMoreHints && activeTopic.nextHintLevel && (
+        <div className="flex flex-wrap gap-x2">
+          <ActionButton
+            variant="brandSolid"
+            size="small"
+            loading={isNextLoading}
+            disabled={isMutating}
+            onClick={() => onReveal("next", activeTopic.id)}
+          >
+            {renderLoadingLabel(
+              isNextLoading,
+              activeTopic.nextHintLevel === 1
+                ? t.guide.nextHint1
+                : activeTopic.nextHintLevel === 2
+                  ? t.guide.nextHint2
+                  : t.guide.showSolution,
+            )}
+          </ActionButton>
+          {activeTopic.nextHintLevel < 3 && (
+            <ActionButton
+              variant="neutralWeak"
+              size="small"
+              loading={isAllLoading}
+              disabled={isMutating}
+              onClick={() => onReveal("all", activeTopic.id)}
+            >
+              {renderLoadingLabel(isAllLoading, t.guide.solveNow)}
+            </ActionButton>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
