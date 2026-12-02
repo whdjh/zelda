@@ -63,7 +63,6 @@ export function AdventureShell() {
   const [hintOpen, setHintOpen] = useState(false);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [pickingAugment, setPickingAugment] = useState(false);
-  const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [shuffleStep, setShuffleStep] = useState(0);
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
 
@@ -74,7 +73,6 @@ export function AdventureShell() {
     setHintOpen(false);
     setSelectedTopicId(null);
     setPickingAugment(false);
-    setSelectedChoiceId(null);
     setShuffleStep(0);
   }
 
@@ -125,7 +123,6 @@ export function AdventureShell() {
     const ok = await session.shuffleChoices(nextStep, reduceMotion ? 0 : 280);
     if (ok) {
       setShuffleStep(nextStep);
-      setSelectedChoiceId(null);
     }
   }
 
@@ -241,20 +238,13 @@ export function AdventureShell() {
         <AdventureAugmentPicker
           choices={nextChoices}
           shuffleRound={shuffleStep}
-          selectedId={selectedChoiceId}
+          pendingChoiceId={pendingAction?.kind === "next" ? pendingAction.cardId : null}
           canShuffle={canShuffle}
           isMutating={isMutating}
           isShuffling={pendingAction?.kind === "shuffle"}
-          isConfirming={pendingAction?.kind === "next"}
-          onSelectCard={setSelectedChoiceId}
+          onPickCard={handleSelectNext}
           onShuffle={handleShuffle}
-          onConfirm={() => {
-            if (selectedChoiceId) void handleSelectNext(selectedChoiceId);
-          }}
-          onBackToGuide={() => {
-            setPickingAugment(false);
-            setSelectedChoiceId(null);
-          }}
+          onBackToGuide={() => setPickingAugment(false)}
         />
       ) : (
         <section
@@ -329,7 +319,6 @@ export function AdventureShell() {
                 disabled={isMutating}
                 onClick={() => {
                   setHintOpen(false);
-                  setSelectedChoiceId(null);
                   setPickingAugment(true);
                 }}
               >

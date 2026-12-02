@@ -8,14 +8,12 @@ import { renderLoadingLabel } from "./loading-label";
 interface AdventureAugmentPickerProps {
   choices: readonly ChoiceCardView[];
   shuffleRound: number;
-  selectedId: string | null;
+  pendingChoiceId: string | null;
   canShuffle: boolean;
   isMutating: boolean;
   isShuffling: boolean;
-  isConfirming: boolean;
-  onSelectCard: (cardId: string) => void;
+  onPickCard: (cardId: string) => void;
   onShuffle: () => void;
-  onConfirm: () => void;
   onBackToGuide: () => void;
 }
 
@@ -26,9 +24,9 @@ const CARD_TONE: Record<
     border: string;
     artWindow: string;
     pill: string;
-    selectedBg: string;
-    selectedBorder: string;
-    selectedPill: string;
+    activeBg: string;
+    activeBorder: string;
+    activePill: string;
   }
 > = {
   main: {
@@ -37,9 +35,9 @@ const CARD_TONE: Record<
     artWindow:
       "bg-[radial-gradient(circle_at_50%_35%,#ffffff_0%,#ebf6f0_72%,#d6ede0_100%)] border-stroke-brand-weak",
     pill: "bg-bg-brand-weak text-fg-brand-contrast",
-    selectedBg: "bg-bg-brand-weak",
-    selectedBorder: "border-stroke-brand-solid shadow-lg sm:-translate-y-1.5",
-    selectedPill: "bg-bg-brand-solid text-fg-on-brand-solid",
+    activeBg: "bg-bg-brand-weak",
+    activeBorder: "border-stroke-brand-solid shadow-lg sm:-translate-y-1.5",
+    activePill: "bg-bg-brand-solid text-fg-on-brand-solid",
   },
   safety: {
     suit: "✦",
@@ -47,9 +45,9 @@ const CARD_TONE: Record<
     artWindow:
       "bg-[radial-gradient(circle_at_50%_35%,#ffffff_0%,#fdf6e3_72%,#f5e4b5_100%)] border-[#e5cf94]",
     pill: "bg-bg-warning-weak text-fg-warning-contrast",
-    selectedBg: "bg-bg-warning-weak",
-    selectedBorder: "border-fg-warning shadow-lg sm:-translate-y-1.5",
-    selectedPill: "bg-fg-warning text-fg-on-brand-solid",
+    activeBg: "bg-bg-warning-weak",
+    activeBorder: "border-fg-warning shadow-lg sm:-translate-y-1.5",
+    activePill: "bg-fg-warning text-fg-on-brand-solid",
   },
   utility: {
     suit: "♪",
@@ -57,9 +55,9 @@ const CARD_TONE: Record<
     artWindow:
       "bg-[radial-gradient(circle_at_50%_35%,#ffffff_0%,#edf4ff_72%,#d7e7ff_100%)] border-[#bdd4f7]",
     pill: "bg-bg-informative-weak text-fg-informative-contrast",
-    selectedBg: "bg-bg-informative-weak",
-    selectedBorder: "border-fg-informative shadow-lg sm:-translate-y-1.5",
-    selectedPill: "bg-fg-informative text-fg-on-brand-solid",
+    activeBg: "bg-bg-informative-weak",
+    activeBorder: "border-fg-informative shadow-lg sm:-translate-y-1.5",
+    activePill: "bg-fg-informative text-fg-on-brand-solid",
   },
 };
 
@@ -70,18 +68,15 @@ const FAN_CLASSES = ["zhp-deck-fan-0", "zhp-deck-fan-1", "zhp-deck-fan-2"] as co
 export function AdventureAugmentPicker({
   choices,
   shuffleRound,
-  selectedId,
+  pendingChoiceId,
   canShuffle,
   isMutating,
   isShuffling,
-  isConfirming,
-  onSelectCard,
+  onPickCard,
   onShuffle,
-  onConfirm,
   onBackToGuide,
 }: AdventureAugmentPickerProps) {
   const t = getMessages();
-  const selectedChoice = choices.find((choice) => choice.id === selectedId) ?? null;
 
   return (
     <section className="zhp-stage-enter flex flex-1 flex-col rounded-r4 border border-stroke-neutral-muted bg-bg-layer-default p-x5">
@@ -101,12 +96,12 @@ export function AdventureAugmentPicker({
       </div>
 
       <div
-        role="radiogroup"
+        role="group"
         aria-label={t.guide.chooseBranchTitle}
         className="grid flex-1 grid-cols-1 content-center gap-x3 sm:grid-cols-3 sm:content-stretch"
       >
         {choices.map((choice, index) => {
-          const isSelected = choice.id === selectedId;
+          const isPicking = pendingChoiceId === choice.id;
           const isRecommended = index === 0;
           const tone = CARD_TONE[choice.category];
           const categoryLabel = t.guide.categoryLabels[choice.category];
@@ -120,31 +115,30 @@ export function AdventureAugmentPicker({
           const cardFrontContent = (
             <button
               type="button"
-              role="radio"
-              aria-checked={isSelected}
+              aria-busy={isPicking}
               disabled={isMutating}
-              onClick={() => onSelectCard(choice.id)}
+              onClick={() => onPickCard(choice.id)}
               className={`group flex h-full w-full flex-col p-[7px] text-left transition-transform duration-150 ease-out active:scale-[0.985] sm:min-h-[340px] sm:text-center ${
                 isRecommended
                   ? `zhp-recommended-inner ${
-                      isSelected
-                        ? tone.selectedBg
+                      isPicking
+                        ? tone.activeBg
                         : "bg-bg-layer-default hover:bg-bg-neutral-muted"
                     }`
                   : `zhp-playing-card rounded-[18px] border-2 ${
-                      isSelected
-                        ? `${tone.selectedBg} ${tone.selectedBorder}`
-                        : `${tone.border} bg-bg-layer-default hover:border-stroke-neutral-subtle hover:bg-bg-neutral-muted sm:hover:-translate-y-0.5`
+                      isPicking
+                        ? `${tone.activeBg} ${tone.activeBorder}`
+                        : `${tone.border} bg-bg-layer-default hover:border-stroke-neutral-subtle hover:bg-bg-neutral-muted sm:hover:-translate-y-1`
                     }`
               }`}
             >
               {/* 실제 수집 카드 안쪽 이중 프레임 */}
               <div className="zhp-playing-card-inner flex flex-1 flex-row items-center gap-x3 rounded-[12px] p-x3 sm:flex-col sm:justify-between sm:gap-x2 sm:p-x3">
-                {/* 데스크톱 카드 상단 좌/우 코너 마크 (트럼프·TCG 스타일) */}
+                {/* 데스크톱 카드 상단 좌/우 코너 마크 */}
                 <div className="hidden w-full items-center justify-between gap-x1 sm:flex">
                   <span
                     className={`inline-flex items-center gap-x1 rounded-full px-x2 py-0.5 t1-bold ${
-                      isSelected ? tone.selectedPill : tone.pill
+                      isPicking ? tone.activePill : tone.pill
                     }`}
                   >
                     <span aria-hidden="true">{tone.suit}</span>
@@ -186,17 +180,12 @@ export function AdventureAugmentPicker({
                     )}
                     <span
                       className={`inline-block rounded-full px-x2 py-0.5 t1-bold sm:hidden ${
-                        isSelected ? tone.selectedPill : tone.pill
+                        isPicking ? tone.activePill : tone.pill
                       }`}
                     >
                       {tone.suit} {categoryLabel}
                     </span>
                     <span className="t1-regular text-fg-neutral-muted">{choice.badge}</span>
-                    {isSelected && (
-                      <span className="inline-block t1-bold text-fg-brand-contrast sm:hidden">
-                        · {t.guide.augmentSelectedBadge}
-                      </span>
-                    )}
                   </div>
 
                   <p className="t4-bold text-fg-neutral">{choice.title}</p>
@@ -205,16 +194,16 @@ export function AdventureAugmentPicker({
                   </p>
                 </div>
 
-                {/* 데스크톱 하단 선택 바 + 우하단 코너 마크 */}
+                {/* 데스크톱 하단 선택 바 */}
                 <div className="hidden w-full items-center justify-between gap-x2 border-t border-stroke-neutral-muted pt-x2 sm:flex">
                   <span
                     className={`flex-1 rounded-r2 px-x2 py-x1 t2-bold transition-colors ${
-                      isSelected
-                        ? tone.selectedPill
-                        : "bg-bg-neutral-muted text-fg-neutral-muted"
+                      isPicking
+                        ? tone.activePill
+                        : "bg-bg-neutral-muted text-fg-neutral-muted group-hover:bg-bg-brand-weak group-hover:text-fg-brand-contrast"
                     }`}
                   >
-                    {isSelected ? t.guide.augmentSelectedBadge : t.guide.augmentSelectPrompt}
+                    {renderLoadingLabel(isPicking, t.guide.augmentSelectPrompt)}
                   </span>
                 </div>
               </div>
@@ -224,12 +213,11 @@ export function AdventureAugmentPicker({
           return (
             <div key={`${shuffleRound}-${choice.id}`} className="zhp-card-scene flex">
               <div className={`zhp-card-3d ${motionClass}`}>
-                {/* 카드 앞면 */}
                 <div className="zhp-card-face zhp-card-front">
                   {isRecommended ? (
                     <div
                       className={`zhp-recommended-frame h-full transition-transform duration-150 ${
-                        isSelected ? "sm:-translate-y-1.5" : "sm:hover:-translate-y-0.5"
+                        isPicking ? "sm:-translate-y-1.5" : "sm:hover:-translate-y-1"
                       }`}
                     >
                       {cardFrontContent}
@@ -239,7 +227,6 @@ export function AdventureAugmentPicker({
                   )}
                 </div>
 
-                {/* 카드 뒷면 (뒤집혀 뽑힐 때 보이는 하이랄 에메랄드·골드 덱 뒷면) */}
                 <div className="zhp-card-face zhp-card-back" aria-hidden="true">
                   <div className="zhp-card-back-frame">
                     <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#f6e09e]/70 bg-[#083823]/70 p-x2 shadow-inner sm:h-20 sm:w-20">
@@ -264,34 +251,20 @@ export function AdventureAugmentPicker({
         })}
       </div>
 
-      <div className="mt-x4 flex gap-x2 pt-x2">
-        {canShuffle && (
+      {canShuffle && (
+        <div className="mt-x4 flex justify-center pt-x2">
           <ActionButton
             variant="neutralWeak"
             size="large"
+            className="w-full sm:w-auto sm:min-w-44"
             loading={isShuffling}
             disabled={isMutating}
             onClick={onShuffle}
           >
             {renderLoadingLabel(isShuffling, t.guide.shuffleChoices)}
           </ActionButton>
-        )}
-        <ActionButton
-          variant="brandSolid"
-          size="large"
-          className="flex-1"
-          loading={isConfirming}
-          disabled={!selectedChoice || isMutating}
-          onClick={onConfirm}
-        >
-          {renderLoadingLabel(
-            isConfirming,
-            selectedChoice
-              ? `${selectedChoice.title} · ${t.guide.augmentConfirmSelected}`
-              : t.guide.augmentConfirmEmpty,
-          )}
-        </ActionButton>
-      </div>
+        </div>
+      )}
     </section>
   );
 }
