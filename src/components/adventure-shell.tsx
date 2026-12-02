@@ -337,7 +337,7 @@ export function AdventureShell() {
                   setPickingAugment(true);
                 }}
               >
-                {t.guide.completeChooseAugment}
+                {t.guide.complete}
               </ActionButton>
             ) : singleNext ? (
               <ActionButton
@@ -348,7 +348,7 @@ export function AdventureShell() {
                 disabled={isMutating}
                 onClick={() => handleSelectNext(singleNext.id)}
               >
-                {renderLoadingLabel(selectNextMutation.isPending, t.guide.completeNext)}
+                {renderLoadingLabel(selectNextMutation.isPending, t.guide.complete)}
               </ActionButton>
             ) : card.isEnding ? (
               <p className="flex flex-1 items-center justify-center rounded-r3 bg-bg-warning-weak px-x4 py-x3 t3-bold text-fg-warning-contrast">
