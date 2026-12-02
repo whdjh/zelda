@@ -21,9 +21,9 @@ import {
   validateAdventureId,
 } from "@/lib/adventure-id";
 import { AdventureAccountSheet } from "./adventure-account-sheet";
+import { AdventureAugmentPicker } from "./adventure-augment-picker";
 import { AdventureHintPanel } from "./adventure-hint-panel";
 import { AdventureLoadingSkeleton, AdventureLoginCard } from "./adventure-login";
-import { AdventureNextActions } from "./adventure-next-actions";
 import { renderLoadingLabel } from "./loading-label";
 
 const LOCAL_EVENT = "zelda-highpass:adventure-id-change";
@@ -63,6 +63,8 @@ export function AdventureShell() {
   const [errorCode, setErrorCode] = useState<ApiErrorCode | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
+  const [pickingAugment, setPickingAugment] = useState(false);
+  const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [shuffleStep, setShuffleStep] = useState(0);
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
 
@@ -83,6 +85,8 @@ export function AdventureShell() {
   function resetCardUiState() {
     setHintOpen(false);
     setSelectedTopicId(null);
+    setPickingAugment(false);
+    setSelectedChoiceId(null);
     setShuffleStep(0);
   }
 
@@ -127,7 +131,10 @@ export function AdventureShell() {
   function handleShuffle() {
     const nextStep = (shuffleStep % 999) + 1;
     shuffleMutation.mutate(nextStep, {
-      onSuccess: () => setShuffleStep(nextStep),
+      onSuccess: () => {
+        setShuffleStep(nextStep);
+        setSelectedChoiceId(null);
+      },
     });
   }
 
@@ -175,8 +182,11 @@ export function AdventureShell() {
   }
 
   const { card, progress, nextChoices, canShuffle, canGoBack } = adventureQuery.data.view;
+  const hasHints = card.hintTopics.length > 0;
   const activeTopic =
     card.hintTopics.find((topic) => topic.id === selectedTopicId) ?? card.hintTopics[0] ?? null;
+  const singleNext = nextChoices.length === 1 ? nextChoices[0] : undefined;
+  const showAugmentStage = pickingAugment && nextChoices.length > 1;
   const progressText =
     progress.era === "adult"
       ? `${t.guide.eraAdult} · ${t.guide.medallionsLabel} ${progress.medallions}/6`
@@ -198,7 +208,7 @@ export function AdventureShell() {
           <span className="rounded-r2 bg-bg-neutral-muted px-x2 py-x1 t2-regular text-fg-neutral-muted">
             {progressText}
           </span>
-          {canGoBack && (
+          {canGoBack && !showAugmentStage && (
             <button
               type="button"
               disabled={isMutating}
@@ -237,64 +247,121 @@ export function AdventureShell() {
         </button>
       </header>
 
-      <section className="flex flex-1 flex-col rounded-r4 border border-stroke-neutral-muted bg-bg-layer-default p-x5">
-        <div className="mb-x4 flex items-center gap-x3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={card.icon}
-            alt=""
-            className="h-14 w-14 shrink-0 rounded-r3 object-cover"
-          />
-          <h1 className="t6-bold text-fg-neutral">{card.title}</h1>
-        </div>
+      {showAugmentStage ? (
+        <AdventureAugmentPicker
+          choices={nextChoices}
+          selectedId={selectedChoiceId}
+          canShuffle={canShuffle}
+          isMutating={isMutating}
+          isShuffling={shuffleMutation.isPending}
+          isConfirming={selectNextMutation.isPending}
+          onSelectCard={setSelectedChoiceId}
+          onShuffle={handleShuffle}
+          onConfirm={() => {
+            if (selectedChoiceId) handleSelectNext(selectedChoiceId);
+          }}
+          onBackToGuide={() => {
+            setPickingAugment(false);
+            setSelectedChoiceId(null);
+          }}
+        />
+      ) : (
+        <section className="flex flex-1 flex-col rounded-r4 border border-stroke-neutral-muted bg-bg-layer-default p-x5">
+          <div className="mb-x4 flex items-center gap-x3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={card.icon}
+              alt=""
+              className="h-14 w-14 shrink-0 rounded-r3 object-cover"
+            />
+            <h1 className="t6-bold text-fg-neutral">{card.title}</h1>
+          </div>
 
-        <ul className="mb-x4 flex flex-col gap-x2">
-          {card.steps.map((step) => (
-            <li
-              key={step}
-              className="rounded-r3 bg-bg-neutral-muted px-x4 py-x3 t3-regular text-fg-neutral"
+          <ul className="mb-x4 flex flex-col gap-x2">
+            {card.steps.map((step) => (
+              <li
+                key={step}
+                className="rounded-r3 bg-bg-neutral-muted px-x4 py-x3 t3-regular text-fg-neutral"
+              >
+                {step}
+              </li>
+            ))}
+          </ul>
+
+          {!hasHints && (
+            <a
+              href={card.referenceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mb-x4 flex min-h-11 items-center justify-between rounded-r3 border border-stroke-neutral-muted px-x4 t3-bold text-fg-neutral-muted"
             >
-              {step}
-            </li>
-          ))}
-        </ul>
+              <span>{t.guide.referenceLabel}</span>
+            </a>
+          )}
 
-        <a
-          href={card.referenceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mb-x4 flex min-h-11 items-center justify-between rounded-r3 border border-stroke-neutral-muted px-x4 t3-bold text-fg-neutral-muted"
-        >
-          <span>{t.guide.referenceLabel}</span>
-        </a>
+          {activeTopic && hintOpen && (
+            <AdventureHintPanel
+              topics={card.hintTopics}
+              activeTopic={activeTopic}
+              referenceUrl={card.referenceUrl}
+              isMutating={isMutating}
+              pendingMode={
+                revealHintMutation.isPending ? (revealHintMutation.variables?.mode ?? null) : null
+              }
+              onSelectTopic={setSelectedTopicId}
+              onReveal={handleRevealHint}
+            />
+          )}
 
-        {activeTopic && hintOpen && (
-          <AdventureHintPanel
-            topics={card.hintTopics}
-            activeTopic={activeTopic}
-            isMutating={isMutating}
-            pendingMode={revealHintMutation.isPending ? (revealHintMutation.variables?.mode ?? null) : null}
-            onSelectTopic={setSelectedTopicId}
-            onReveal={handleRevealHint}
-          />
-        )}
+          <div className="mt-auto flex gap-x2 pt-x4">
+            {hasHints && (
+              <ActionButton
+                variant="neutralWeak"
+                size="large"
+                className="flex-1"
+                onClick={() => setHintOpen((open) => !open)}
+              >
+                {hintOpen ? t.guide.closeHint : t.guide.openHint}
+              </ActionButton>
+            )}
 
-        <div className="mt-auto pt-x4">
-          <AdventureNextActions
-            nextChoices={nextChoices}
-            isEnding={card.isEnding}
-            hasHints={card.hintTopics.length > 0}
-            hintOpen={hintOpen}
-            canShuffle={canShuffle}
-            isMutating={isMutating}
-            pendingChoiceId={selectNextMutation.isPending ? (selectNextMutation.variables ?? null) : null}
-            isShuffling={shuffleMutation.isPending}
-            onToggleHint={() => setHintOpen((open) => !open)}
-            onShuffle={handleShuffle}
-            onSelectNext={handleSelectNext}
-          />
-        </div>
-      </section>
+            {nextChoices.length > 1 ? (
+              <ActionButton
+                variant="brandSolid"
+                size="large"
+                className="flex-1"
+                disabled={isMutating}
+                onClick={() => {
+                  setHintOpen(false);
+                  setSelectedChoiceId(null);
+                  setPickingAugment(true);
+                }}
+              >
+                {t.guide.completeChooseAugment}
+              </ActionButton>
+            ) : singleNext ? (
+              <ActionButton
+                variant="brandSolid"
+                size="large"
+                className="flex-1"
+                loading={selectNextMutation.isPending}
+                disabled={isMutating}
+                onClick={() => handleSelectNext(singleNext.id)}
+              >
+                {renderLoadingLabel(selectNextMutation.isPending, t.guide.completeNext)}
+              </ActionButton>
+            ) : card.isEnding ? (
+              <p className="flex flex-1 items-center justify-center rounded-r3 bg-bg-warning-weak px-x4 py-x3 t3-bold text-fg-warning-contrast">
+                {t.guide.endingComplete}
+              </p>
+            ) : (
+              <p className="flex flex-1 items-center justify-center rounded-r3 bg-bg-neutral-muted px-x4 py-x3 t3-regular text-fg-neutral-muted">
+                {t.guide.nextPending}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
 
       <AdventureAccountSheet
         adventureId={adventureId}

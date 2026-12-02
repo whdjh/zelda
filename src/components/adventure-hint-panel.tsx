@@ -8,6 +8,7 @@ import { renderLoadingLabel } from "./loading-label";
 interface AdventureHintPanelProps {
   topics: readonly HintTopicView[];
   activeTopic: HintTopicView;
+  referenceUrl: string;
   isMutating: boolean;
   pendingMode: HintRevealMode | null;
   onSelectTopic: (topicId: string) => void;
@@ -17,6 +18,7 @@ interface AdventureHintPanelProps {
 export function AdventureHintPanel({
   topics,
   activeTopic,
+  referenceUrl,
   isMutating,
   pendingMode,
   onSelectTopic,
@@ -25,6 +27,7 @@ export function AdventureHintPanel({
   const t = getMessages();
   const isNextLoading = pendingMode === "next";
   const isAllLoading = pendingMode === "all";
+  const allHintsRevealed = !activeTopic.hasMoreHints && activeTopic.revealedHints.length > 0;
 
   return (
     <div className="mb-x4 rounded-r3 border border-stroke-neutral-muted bg-bg-neutral-muted p-x4">
@@ -124,6 +127,18 @@ export function AdventureHintPanel({
             </ActionButton>
           )}
         </div>
+      )}
+
+      {allHintsRevealed && (
+        <a
+          href={referenceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-11 items-center justify-between gap-x2 rounded-r3 border border-stroke-neutral-muted bg-bg-layer-default px-x4 py-x2 t2-bold text-fg-brand-contrast"
+        >
+          <span className="t2-regular text-fg-neutral-muted">{t.guide.referenceHintCaption}</span>
+          <span className="shrink-0">{t.guide.referenceLabel}</span>
+        </a>
       )}
     </div>
   );

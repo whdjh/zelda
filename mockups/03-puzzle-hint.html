@@ -201,6 +201,19 @@
         }
       }
       if (count >= hints.length) {
+        const ref = document.createElement("a");
+        ref.href = "https://gamewith.jp/zelda-tokino-ocarina/563395";
+        ref.target = "_blank";
+        ref.rel = "noopener noreferrer";
+        ref.className = "box";
+        ref.style.display = "flex";
+        ref.style.justifyContent = "space-between";
+        ref.style.alignItems = "center";
+        ref.style.textDecoration = "none";
+        ref.style.color = "inherit";
+        ref.style.fontWeight = "700";
+        ref.innerHTML = `<span>해법까지 봐도 헷갈린다면</span><span>GameWith 공략 ↗</span>`;
+        list.appendChild(ref);
         nextBtn.style.display = "none";
         solveBtn.style.display = "none";
       } else {

@@ -35,12 +35,12 @@
     }
     .phone {
       width: 100%;
-      max-width: 390px;
-      height: min(812px, calc(100dvh - 24px));
+      max-width: 720px;
+      min-height: min(640px, calc(100dvh - 24px));
       background: var(--bg-surface);
       border: 1px solid var(--stroke-strong);
       border-radius: 28px;
-      padding: 16px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -84,45 +84,54 @@
     }
     .deck {
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 10px;
-      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 12px;
+      margin: 8px 0;
     }
     .card {
       width: 100%;
-      text-align: left;
+      text-align: center;
       background: var(--bg-surface);
       color: var(--fg-neutral);
-      border: 1.5px solid var(--stroke);
-      border-radius: 18px;
-      padding: 13px 14px;
+      border: 2px solid var(--stroke);
+      border-radius: 20px;
+      padding: 18px 14px;
       cursor: pointer;
       display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      transition: border-color 0.14s, background 0.14s, transform 0.1s;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.14s, background 0.14s, transform 0.14s, box-shadow 0.14s;
     }
-    .card:hover { border-color: var(--stroke-strong); background: var(--bg-muted); }
+    .card:hover { border-color: var(--stroke-strong); background: var(--bg-muted); transform: translateY(-2px); }
     .card[aria-pressed="true"] {
       border-color: var(--brand);
       background: var(--brand-weak);
-      box-shadow: 0 4px 14px rgba(22, 121, 79, 0.14);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(22, 121, 79, 0.16);
     }
     .card img {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
       flex-shrink: 0;
     }
-    .body { flex: 1; min-width: 0; }
+    .body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
     .top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 6px;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
+    }
+    @media (max-width: 640px) {
+      .deck { grid-template-columns: 1fr; gap: 10px; }
+      .card { flex-direction: row; text-align: left; padding: 13px 14px; }
+      .card img { width: 48px; height: 48px; border-radius: 14px; }
+      .body { align-items: flex-start; }
+      .top { justify-content: flex-start; }
     }
     .badge {
       font-size: 11px;
