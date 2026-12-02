@@ -55,6 +55,7 @@ export interface AdventureView {
   };
   progress: AdventureProgressView;
   nextChoices: ChoiceCardView[];
+  canShuffle: boolean;
   canGoBack: boolean;
 }
 
@@ -76,6 +77,11 @@ export interface RevealHintRequest {
   adventureId: string;
   mode: HintRevealMode;
   topicId?: string;
+}
+
+export interface ShuffleChoicesRequest {
+  adventureId: string;
+  shuffleStep: number;
 }
 
 export type ApiErrorCode = AdventureIdErrorCode | "invalid_request" | "network_error";

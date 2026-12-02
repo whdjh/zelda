@@ -15,6 +15,7 @@ import {
   useLoginAdventureMutation,
   useRevealHintMutation,
   useSelectNextCardMutation,
+  useShuffleChoicesMutation,
 } from "@/api/adventure";
 import { ApiError } from "@/api/client";
 import type { ApiErrorCode } from "@/api/types";
@@ -81,6 +82,7 @@ export function AdventureShell() {
   const [errorCode, setErrorCode] = useState<ApiErrorCode | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
+  const [shuffleStep, setShuffleStep] = useState(0);
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
 
   const adventureQuery = useAdventureQuery(adventureId);
@@ -88,12 +90,14 @@ export function AdventureShell() {
   const selectNextMutation = useSelectNextCardMutation(adventureId);
   const goBackMutation = useGoBackCardMutation(adventureId);
   const revealHintMutation = useRevealHintMutation(adventureId);
+  const shuffleMutation = useShuffleChoicesMutation(adventureId);
 
   const isMutating =
     loginMutation.isPending ||
     selectNextMutation.isPending ||
     goBackMutation.isPending ||
-    revealHintMutation.isPending;
+    revealHintMutation.isPending ||
+    shuffleMutation.isPending;
 
   function resolveErrorMessage(code: ApiErrorCode): string {
     if (code in t.login.validation) {
@@ -116,6 +120,7 @@ export function AdventureShell() {
         saveStoredAdventure(payload.adventureId);
         setHintOpen(false);
         setSelectedTopicId(null);
+        setShuffleStep(0);
         setInput("");
         window.dispatchEvent(new Event(LOCAL_EVENT));
       },
@@ -130,6 +135,7 @@ export function AdventureShell() {
     setAccountSheetOpen(false);
     setHintOpen(false);
     setSelectedTopicId(null);
+    setShuffleStep(0);
     setErrorCode(null);
     window.dispatchEvent(new Event(LOCAL_EVENT));
   }
@@ -139,6 +145,7 @@ export function AdventureShell() {
       onSuccess: () => {
         setHintOpen(false);
         setSelectedTopicId(null);
+        setShuffleStep(0);
       },
     });
   }
@@ -148,8 +155,29 @@ export function AdventureShell() {
       onSuccess: () => {
         setHintOpen(false);
         setSelectedTopicId(null);
+        setShuffleStep(0);
       },
     });
+  }
+
+  function handleShuffle() {
+    const nextStep = (shuffleStep % 999) + 1;
+    shuffleMutation.mutate(nextStep, {
+      onSuccess: () => {
+        setShuffleStep(nextStep);
+      },
+    });
+  }
+
+  function handleRevealHint(mode: "next" | "all", topicId: string) {
+    revealHintMutation.mutate(
+      { mode, topicId },
+      {
+        onSuccess: () => {
+          setShuffleStep(0);
+        },
+      },
+    );
   }
 
   if (adventureId === undefined || (adventureId && adventureQuery.isPending)) {
@@ -260,7 +288,7 @@ export function AdventureShell() {
     );
   }
 
-  const { card, progress, nextChoices, canGoBack } = adventureQuery.data.view;
+  const { card, progress, nextChoices, canShuffle, canGoBack } = adventureQuery.data.view;
   const singleNext = nextChoices.length === 1 ? nextChoices[0] : undefined;
   const activeTopic =
     card.hintTopics.find((topic) => topic.id === selectedTopicId) ?? card.hintTopics[0] ?? null;
@@ -433,9 +461,7 @@ export function AdventureShell() {
                     revealHintMutation.isPending && revealHintMutation.variables?.mode === "next"
                   }
                   disabled={isMutating}
-                  onClick={() =>
-                    revealHintMutation.mutate({ mode: "next", topicId: activeTopic.id })
-                  }
+                  onClick={() => handleRevealHint("next", activeTopic.id)}
                 >
                   {renderButtonContent(
                     revealHintMutation.isPending && revealHintMutation.variables?.mode === "next",
@@ -454,9 +480,7 @@ export function AdventureShell() {
                       revealHintMutation.isPending && revealHintMutation.variables?.mode === "all"
                     }
                     disabled={isMutating}
-                    onClick={() =>
-                      revealHintMutation.mutate({ mode: "all", topicId: activeTopic.id })
-                    }
+                    onClick={() => handleRevealHint("all", activeTopic.id)}
                   >
                     {renderButtonContent(
                       revealHintMutation.isPending && revealHintMutation.variables?.mode === "all",
@@ -474,15 +498,28 @@ export function AdventureShell() {
             <div className="flex flex-col gap-x2">
               <div className="flex items-center justify-between gap-x2">
                 <p className="t3-bold text-fg-neutral">{t.guide.chooseBranchTitle}</p>
-                {hasHints && (
-                  <ActionButton
-                    variant="neutralWeak"
-                    size="small"
-                    onClick={() => setHintOpen((open) => !open)}
-                  >
-                    {hintOpen ? t.guide.closeHint : t.guide.openHint}
-                  </ActionButton>
-                )}
+                <div className="flex items-center gap-x2">
+                  {canShuffle && (
+                    <ActionButton
+                      variant="neutralWeak"
+                      size="small"
+                      loading={shuffleMutation.isPending}
+                      disabled={isMutating}
+                      onClick={handleShuffle}
+                    >
+                      {renderButtonContent(shuffleMutation.isPending, t.guide.shuffleChoices)}
+                    </ActionButton>
+                  )}
+                  {hasHints && (
+                    <ActionButton
+                      variant="neutralWeak"
+                      size="small"
+                      onClick={() => setHintOpen((open) => !open)}
+                    >
+                      {hintOpen ? t.guide.closeHint : t.guide.openHint}
+                    </ActionButton>
+                  )}
+                </div>
               </div>
               {nextChoices.map((choice) => {
                 const isChoiceLoading =

@@ -288,20 +288,16 @@ export function getEligibleNextCards(
   });
 }
 
-export function selectRecommendedNextCards(
-  state: AdventureState,
-  catalog: AdventureCatalog = DEFAULT_OOT_CATALOG,
-  maxChoices: number = MAX_RECOMMENDED_CHOICES,
+function rotateArray<T>(items: readonly T[], offset: number): T[] {
+  if (!items.length) return [];
+  const normalized = ((offset % items.length) + items.length) % items.length;
+  return [...items.slice(normalized), ...items.slice(0, normalized)];
+}
+
+function pickDefaultTopChoices(
+  eligible: readonly CatalogCard[],
+  maxChoices: number,
 ): CatalogCard[] {
-  const eligible = getEligibleNextCards(state, catalog);
-  if (!eligible.length || maxChoices <= 0) return [];
-
-  // 최종 보스 클리어 직후 엔딩 카드가 열렸다면 군더더기 없이 엔딩으로 단일 유도
-  const endingCard = eligible.find((card) => card.isEnding);
-  if (endingCard) {
-    return [endingCard];
-  }
-
   const picked: CatalogCard[] = [];
   const hasPicked = (id: CardId) => picked.some((existing) => existing.id === id);
 
@@ -329,6 +325,53 @@ export function selectRecommendedNextCards(
     }
 
     picked.push(card);
+  }
+
+  return picked;
+}
+
+export function selectRecommendedNextCards(
+  state: AdventureState,
+  catalog: AdventureCatalog = DEFAULT_OOT_CATALOG,
+  maxChoices: number = MAX_RECOMMENDED_CHOICES,
+  shuffleStep: number = 0,
+): CatalogCard[] {
+  const eligible = getEligibleNextCards(state, catalog);
+  if (!eligible.length || maxChoices <= 0) return [];
+
+  // 최종 보스 클리어 직후 엔딩 카드가 열렸다면 군더더기 없이 엔딩으로 단일 유도
+  const endingCard = eligible.find((card) => card.isEnding);
+  if (endingCard) {
+    return [endingCard];
+  }
+
+  const basePicked = pickDefaultTopChoices(eligible, maxChoices);
+  const normalizedStep =
+    Number.isInteger(shuffleStep) && shuffleStep > 0 ? shuffleStep : 0;
+  if (normalizedStep === 0 || eligible.length <= maxChoices) {
+    return basePicked;
+  }
+
+  // 셔플: 열린 후보가 4장 이상일 때 메인 슬롯을 유지·순환하면서 나머지 후보를 겹침 최소화해 회전
+  const mains = eligible.filter((card) => card.category === "main");
+  const slot1 =
+    mains.length > 0
+      ? mains[normalizedStep % mains.length]
+      : eligible[normalizedStep % eligible.length];
+  const rest = eligible.filter((card) => card.id !== slot1.id);
+  const restSlots = maxChoices - 1;
+  if (restSlots <= 0 || !rest.length) {
+    return [slot1];
+  }
+
+  let offset = (normalizedStep * restSlots) % rest.length;
+  let picked = [slot1, ...rotateArray(rest, offset).slice(0, restSlots)];
+
+  // 1회 셔플 직후 기본 Top 3와 정확히 같은 카드 집합이 나오지 않도록 1칸 추가 회전
+  const baseIds = new Set(basePicked.map((card) => card.id));
+  if (normalizedStep === 1 && picked.every((card) => baseIds.has(card.id))) {
+    offset = (offset + 1) % rest.length;
+    picked = [slot1, ...rotateArray(rest, offset).slice(0, restSlots)];
   }
 
   return picked;
@@ -410,6 +453,7 @@ function buildProgressView(
 export function buildAdventureView(
   state: AdventureState,
   catalog: AdventureCatalog = DEFAULT_OOT_CATALOG,
+  shuffleStep: number = 0,
 ): AdventureView {
   const t = getMessages();
   const card = catalog.cards[state.currentCardId] ?? catalog.cards[catalog.initialCardId];
@@ -443,16 +487,23 @@ export function buildAdventureView(
       };
     });
 
-  const nextChoices: ChoiceCardView[] = selectRecommendedNextCards(state, catalog).map(
-    (nextCard) => ({
-      id: nextCard.id,
-      category: nextCard.category,
-      badge: nextCard.stepLabel,
-      icon: nextCard.icon,
-      title: nextCard.title,
-      description: nextCard.steps[0] ?? "",
-    }),
-  );
+  const eligible = getEligibleNextCards(state, catalog);
+  const hasEndingNext = eligible.some((nextCard) => nextCard.isEnding);
+  const canShuffle = !card.isEnding && !hasEndingNext && eligible.length > MAX_RECOMMENDED_CHOICES;
+
+  const nextChoices: ChoiceCardView[] = selectRecommendedNextCards(
+    state,
+    catalog,
+    MAX_RECOMMENDED_CHOICES,
+    shuffleStep,
+  ).map((nextCard) => ({
+    id: nextCard.id,
+    category: nextCard.category,
+    badge: nextCard.stepLabel,
+    icon: nextCard.icon,
+    title: nextCard.title,
+    description: nextCard.steps[0] ?? "",
+  }));
 
   return {
     gameId: state.gameId,
@@ -468,6 +519,7 @@ export function buildAdventureView(
     },
     progress: buildProgressView(state, card, catalog),
     nextChoices,
+    canShuffle,
     canGoBack: state.selectedHistory.length > 0,
   };
 }

@@ -404,5 +404,98 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
     view.nextChoices.map((c) => c.id),
     ["main-next", "side-boosted", "side-high"],
   );
+  assert.equal(view.canShuffle, true);
   assert.equal(selectRecommendedNextCards(createInitialState(richCatalog), richCatalog).length, 3);
+
+  // 셔플 1회 시 숨겨졌던 side-low가 즉시 노출되며 중복 카드가 없다
+  const shuffled1 = buildAdventureView(createInitialState(richCatalog), richCatalog, 1);
+  const shuffledIds = shuffled1.nextChoices.map((c) => c.id);
+  assert.equal(new Set(shuffledIds).size, 3);
+  assert.equal(shuffledIds.includes("side-low"), true);
+  assert.equal(shuffledIds[0], "main-next");
+});
+
+test("증강 카드 셔플: 열린 후보가 3장 이하일 땐 비활성, 4장 이상일 땐 모든 후보를 순환·선택할 수 있다", () => {
+  // 선형 단계(1장) 및 하이랄 성 → 카카리코 완료 직후(3장 이하) → 셔플 비활성
+  assert.equal(buildAdventureView(createInitialState()).canShuffle, false);
+  const threeLeft = followPath(["deku-tree", "hyrule-castle", "kakariko-prep"]);
+  assert.equal(getEligibleNextCards(threeLeft).length, 3);
+  assert.equal(buildAdventureView(threeLeft).canShuffle, false);
+
+  // 하이랄 성 직후: 4장 열림(사리아·카카리코·론론·어른의 지갑) → 셔플 활성
+  const castle = followPath(["deku-tree", "hyrule-castle"]);
+  assert.equal(buildAdventureView(castle).canShuffle, true);
+
+  // 숲의 신전 완료 직후(선택 카드 다수 미완료): 열린 후보 4장 이상 → 셔플 활성
+  const afterForest = followPath([
+    "deku-tree",
+    "hyrule-castle",
+    "lost-woods-saria",
+    "dodongo-cavern",
+    "zora-domain",
+    "jabu-jabu",
+    "temple-of-time",
+    "dampe-hookshot",
+    "forest-temple",
+  ]);
+  const eligibleIds = getEligibleNextCards(afterForest).map((c) => c.id);
+  assert.ok(eligibleIds.length > 3, `열린 후보가 4장 이상이어야 한다 (현재 ${eligibleIds.length}장)`);
+
+  const round0 = buildAdventureView(afterForest, DEFAULT_OOT_CATALOG, 0);
+  const round1 = buildAdventureView(afterForest, DEFAULT_OOT_CATALOG, 1);
+  assert.equal(round0.canShuffle, true);
+  assert.equal(round1.canShuffle, true);
+  assert.notDeepEqual(
+    round1.nextChoices.map((c) => c.id),
+    round0.nextChoices.map((c) => c.id),
+    "1회 셔플은 기본 Top 3와 다른 조합을 보여줘야 한다",
+  );
+
+  // 여러 번 셔플하면 현재 열린 모든 카드가 최소 1회 이상 등장하고, 그중 어떤 카드든 즉시 선택 가능하다
+  const seenAcrossShuffles = new Set<string>();
+  for (let step = 0; step <= eligibleIds.length; step++) {
+    const view = buildAdventureView(afterForest, DEFAULT_OOT_CATALOG, step);
+    const ids = view.nextChoices.map((c) => c.id);
+    assert.equal(new Set(ids).size, ids.length, "셔플 결과에 중복 카드가 없어야 한다");
+    for (const id of ids) {
+      seenAcrossShuffles.add(id);
+      const transitioned = applySelectNext(afterForest, id);
+      assert.equal(transitioned.currentCardId, id, `셔플로 노출된 카드 ${id}는 바로 선택 가능해야 한다`);
+    }
+  }
+  assert.deepEqual(
+    [...seenAcrossShuffles].sort(),
+    [...eligibleIds].sort(),
+    "셔플을 반복하면 열린 모든 후보 카드를 확인할 수 있어야 한다",
+  );
+
+  // 최종 보스 직후(엔딩 카드 단일 유도)와 엔딩 화면에서는 셔플 비활성
+  const beforeEnding = followPath([
+    "deku-tree",
+    "hyrule-castle",
+    "lost-woods-saria",
+    "dodongo-cavern",
+    "fairy-dins-fire",
+    "zora-domain",
+    "jabu-jabu",
+    "temple-of-time",
+    "dampe-hookshot",
+    "forest-temple",
+    "goron-tunic-prep",
+    "fire-temple",
+    "ice-cavern",
+    "water-temple",
+    "bottom-of-well",
+    "shadow-temple",
+    "gerudo-fortress",
+    "spirit-temple",
+    "ganon-castle-trials",
+    "ganon-final-boss",
+  ]);
+  const finalBossView = buildAdventureView(beforeEnding);
+  assert.equal(finalBossView.canShuffle, false);
+  assert.deepEqual(
+    finalBossView.nextChoices.map((c) => c.id),
+    ["hyrule-ending"],
+  );
 });

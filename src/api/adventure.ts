@@ -10,6 +10,7 @@ import type {
   HintRevealMode,
   RevealHintRequest,
   SelectNextRequest,
+  ShuffleChoicesRequest,
 } from "./types";
 
 export const adventureKeys = {
@@ -35,6 +36,12 @@ export const adventureApi = {
 
   revealHint: (body: RevealHintRequest) =>
     apiRequest<AdventurePayload, RevealHintRequest>("/api/adventure/hint", {
+      method: "POST",
+      body,
+    }),
+
+  shuffleChoices: (body: ShuffleChoicesRequest) =>
+    apiRequest<AdventurePayload, ShuffleChoicesRequest>("/api/adventure/shuffle", {
       method: "POST",
       body,
     }),
@@ -84,6 +91,17 @@ export function useRevealHintMutation(adventureId: string | null | undefined) {
   return useMutation({
     mutationFn: ({ mode, topicId }: { mode: HintRevealMode; topicId?: string }) =>
       adventureApi.revealHint({ adventureId: adventureId!, mode, topicId }),
+    onSuccess: (payload) => {
+      queryClient.setQueryData(adventureKeys.detail(payload.adventureId), payload);
+    },
+  });
+}
+
+export function useShuffleChoicesMutation(adventureId: string | null | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (shuffleStep: number) =>
+      adventureApi.shuffleChoices({ adventureId: adventureId!, shuffleStep }),
     onSuccess: (payload) => {
       queryClient.setQueryData(adventureKeys.detail(payload.adventureId), payload);
     },

@@ -32,6 +32,7 @@ export const ko = {
     solveNow: "바로 정답",
     completeNext: "완료 · 다음으로",
     chooseBranchTitle: "다음 갈래 선택",
+    shuffleChoices: "다시 뽑기",
     prevStep: "이전으로",
     nextPending: "직접 플레이 검증 후 다음 갈래가 이어집니다.",
     endingComplete: "엔딩 완주! 하이랄에 평화가 찾아왔습니다.",
