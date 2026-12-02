@@ -8,7 +8,7 @@ export const ko = {
   login: {
     title: "시간의 오카리나",
     idLabel: "모험 아이디",
-    idPlaceholder: "hyrule-link",
+    idPlaceholder: "아이디를 입력하세요",
     submit: "시작하기",
     loading: "모험 정보를 불러오는 중",
     switchId: "아이디 변경",
