@@ -206,86 +206,95 @@
   <script>
     const stages = {
       start: {
-        label: "예시 · 현재 지점",
-        title: "어느 방향으로 갈까요?",
-        sub: "내 플레이 스타일에 맞는 증강 카드 하나를 고르세요.",
+        label: "소년기 · 정령석 1/3",
+        title: "다음 갈래를 골라보세요",
+        sub: "하이랄 성 직후, 어느 순서로 골라도 헛걸음 없이 이어집니다.",
         cards: [
           {
-            badge: "추천 · 메인 직행",
+            badge: "메인 · 헛걸음 방지",
             tone: "emerald",
-            note: "빠른 진행",
-            icon: "../public/assets/zelda/sword-shield.png",
-            title: "기본 장비 챙기고 첫 던전 직행",
-            desc: "헤매는 동선을 줄이고 바로 스토리 핵심으로 들어갑니다.",
+            note: "최우선 추천",
+            icon: "../public/assets/zelda/ocarina.png",
+            title: "미로숲 · 사리아의 노래",
+            desc: "고론 시티에 가기 전에 노래부터 익혀 헛걸음을 막습니다.",
             next: "afterMain"
           },
           {
-            badge: "안전 · 생존 준비",
+            badge: "안전 준비 · 추천",
             tone: "gold",
-            note: "우회 5~10분",
+            note: "빈 병 + 방패",
             icon: "../public/assets/zelda/fairy-bottle.png",
-            title: "요정·회복 수단부터 챙기기",
-            desc: "보스전에서 쓰러져 다시 오는 시간을 줄여 줍니다.",
+            title: "카카리코 생존 · 방패 & 태양",
+            desc: "꼬꼬 7마리 빈 병과 무료 하일리아의 방패, 태양의 노래를 챙깁니다.",
             next: "afterPrep"
           },
           {
-            badge: "자유 · 편의 먼저",
+            badge: "이동 편의 · 선행",
             tone: "blue",
-            note: "이동 단축",
+            note: "에포나 준비",
             icon: "../public/assets/zelda/ocarina.png",
-            title: "노래·이동 수단부터 열기",
-            desc: "앞으로 왕복할 거리를 먼저 줄여 두고 출발합니다.",
-            next: "afterMain"
+            title: "론론 목장 · 에포나의 노래",
+            desc: "론론 우유 빈 병과 성인기 에포나에 필요한 노래를 미리 배웁니다.",
+            next: "afterPrep"
           }
         ]
       },
       afterMain: {
-        label: "예시 · 다음 갈래",
-        title: "완료! 다음 갈래를 고르세요",
-        sub: "현재 상태에 맞춰 새 카드 2~3장이 펼쳐집니다.",
+        label: "성인기 · 메달 2/6",
+        title: "자유 신전 갈래를 고르세요",
+        sub: "숲의 신전 이후에는 화염·물 어느 쪽으로 가도 엔딩까지 이어집니다.",
         cards: [
           {
-            badge: "추천 · 이어서",
+            badge: "10단계 · 메달 3",
             tone: "emerald",
-            note: "표준 루트",
+            note: "메인 직행",
             icon: "../public/assets/zelda/sword-shield.png",
-            title: "다음 주요 던전 바로 도전",
-            desc: "방금 얻은 도구를 그대로 써서 흐름을 이어갑니다.",
+            title: "화염의 신전",
+            desc: "고론의 옷을 입고 메가톤 해머와 밸버지아 공략에 도전합니다.",
             next: "start"
           },
           {
-            badge: "안전 · 화력 보강",
+            badge: "11단계 · 수중 준비",
+            tone: "emerald",
+            note: "대체 신전",
+            icon: "../public/assets/zelda/adventure-emblem.png",
+            title: "얼음 동굴 · 헤비 부츠 & 조라의 옷",
+            desc: "푸른 불로 킹 조라를 해동하고 물의 신전 준비를 마칩니다.",
+            next: "start"
+          },
+          {
+            badge: "마력 여유 · 200R",
             tone: "gold",
-            note: "재도전 감소",
+            note: "보스 완화",
             icon: "../public/assets/zelda/fairy-bottle.png",
-            title: "보조 장비·마법 먼저 챙기기",
-            desc: "전투가 부담스럽다면 한 템포 준비하고 들어갑니다.",
+            title: "분화구 대요정 · 마력 2배",
+            desc: "후반 렌즈와 빛의 화살 마력 부담을 확 줄여 줍니다.",
             next: "start"
           }
         ]
       },
       afterPrep: {
-        label: "예시 · 준비 완료",
-        title: "준비 끝! 이제 본 루트로",
-        sub: "안전 장비를 챙겼으니 편하게 다음 목표를 고릅니다.",
+        label: "최종전 직전 · 메달 6/6",
+        title: "마지막 준비 후 결전으로",
+        sub: "보스전 스트레스를 줄이는 보험 카드가 적기에 올라옵니다.",
         cards: [
           {
-            badge: "추천 · 합류",
+            badge: "최종 결전 · 보스 연전",
             tone: "emerald",
-            note: "안정적",
+            note: "엔딩 직행",
             icon: "../public/assets/zelda/sword-shield.png",
-            title: "회복 챙기고 메인 던전 입장",
-            desc: "실수해도 버틸 여유가 생겨 첫 플레이에 편합니다.",
-            next: "afterMain"
+            title: "대마왕 가논돌프 & 가논",
+            desc: "Switch 2 개편 3페이즈 가논을 넘어 엔딩으로 향합니다.",
+            next: "start"
           },
           {
-            badge: "자유 · 이동 단축",
-            tone: "blue",
-            note: "선택",
-            icon: "../public/assets/zelda/ocarina.png",
-            title: "오카리나 이동 곡 먼저 익히기",
-            desc: "맵 이동을 더 빠르게 만들고 싶을 때 선택합니다.",
-            next: "afterMain"
+            badge: "최종전 최고 보험 · 500R",
+            tone: "gold",
+            note: "피해 절반",
+            icon: "../public/assets/zelda/fairy-bottle.png",
+            title: "가논 성 외부 대요정 · 방어력 2배",
+            desc: "금 글러브 직후 밖으로 나가 모든 피격 대미지를 절반으로 줄입니다.",
+            next: "start"
           }
         ]
       }

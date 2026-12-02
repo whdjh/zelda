@@ -260,18 +260,31 @@ export function AdventureShell() {
     );
   }
 
-  const { card, nextChoices, canGoBack } = adventureQuery.data.view;
+  const { card, progress, nextChoices, canGoBack } = adventureQuery.data.view;
   const singleNext = nextChoices.length === 1 ? nextChoices[0] : undefined;
   const activeTopic =
     card.hintTopics.find((topic) => topic.id === selectedTopicId) ?? card.hintTopics[0] ?? null;
   const hasHints = card.hintTopics.length > 0;
+  const progressText =
+    progress.era === "adult"
+      ? `${t.guide.eraAdult} · ${t.guide.medallionsLabel} ${progress.medallions}/6`
+      : `${t.guide.eraChild} · ${t.guide.stonesLabel} ${progress.stones}/3`;
 
   return (
     <div className="flex flex-1 flex-col gap-x3">
       <header className="flex items-center justify-between gap-x3">
-        <div className="flex items-center gap-x2">
-          <span className="rounded-r2 bg-bg-brand-weak px-x2 py-x1 t2-bold text-fg-brand-contrast">
+        <div className="flex flex-wrap items-center gap-x2">
+          <span
+            className={
+              progress.isEnding
+                ? "rounded-r2 bg-bg-warning-weak px-x2 py-x1 t2-bold text-fg-warning-contrast"
+                : "rounded-r2 bg-bg-brand-weak px-x2 py-x1 t2-bold text-fg-brand-contrast"
+            }
+          >
             {card.stepLabel}
+          </span>
+          <span className="rounded-r2 bg-bg-neutral-muted px-x2 py-x1 t2-regular text-fg-neutral-muted">
+            {progressText}
           </span>
           {canGoBack && (
             <button
@@ -548,6 +561,10 @@ export function AdventureShell() {
                 >
                   {renderButtonContent(selectNextMutation.isPending, t.guide.completeNext)}
                 </ActionButton>
+              ) : card.isEnding ? (
+                <p className="flex flex-1 items-center justify-center rounded-r3 bg-bg-warning-weak px-x4 py-x3 t3-bold text-fg-warning-contrast">
+                  {t.guide.endingComplete}
+                </p>
               ) : (
                 <p className="flex flex-1 items-center justify-center rounded-r3 bg-bg-neutral-muted px-x4 py-x3 t3-regular text-fg-neutral-muted">
                   {t.guide.nextPending}

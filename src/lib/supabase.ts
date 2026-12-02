@@ -19,6 +19,8 @@ export interface CardRow {
   game_id: string;
   card_id: string;
   is_initial: boolean;
+  is_ending?: boolean | null;
+  era?: string | null;
   category?: string | null;
   step_label: string;
   title: string;
@@ -27,6 +29,7 @@ export interface CardRow {
   reference_url: string;
   hint_question: string;
   requires_flags?: string[] | null;
+  requires_any_flags?: string[][] | null;
   grants_flags?: string[] | null;
   priority?: number | null;
   boost_when_flags?: string[] | null;

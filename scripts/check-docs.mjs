@@ -5,6 +5,7 @@ const root = process.cwd();
 async function markdownFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = await Promise.all(entries.map((entry) => {
+    if (entry.isDirectory() && entry.name === "tmp") return [];
     const target = path.join(directory, entry.name);
     return entry.isDirectory() ? markdownFiles(target) : entry.name.endsWith(".md") ? [target] : [];
   }));

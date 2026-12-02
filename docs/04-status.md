@@ -1,23 +1,24 @@
 # 현재 상태
 
-> 기준일: 2026-11-30
+> 기준일: 2026-12-02
 
 ## 완료
 
-1. **코드·문서 초경량 리셋**: 미검증 30역 노선 코드와 35개 문서를 정리하고 이전 작업본은 Git 이력에 보존.
-2. **디자인 & 아이콘셋**: 당근 SEED 컴포넌트 구조 + 시간의 오카리나 색상 토큰 + 3D 아이콘 5종 통일.
-3. **기능별 목업 HTML (`mockups/`)**: 4개 화면 시안 작성.
-4. **Supabase DB 주도 우선순위 풀(Pool) 추천 엔진 + 초경량 프론트**:
-   - 카드·힌트 원본을 Supabase 테이블(`public.zhp_cards`, `public.zhp_hints`)에 두고 `requires_flags` / `grants_flags` / `priority` / `boost_when_flags` 기반으로 매 턴 **최단거리 메인 1장 + 시점 최고 효율 2장(Top 3)**을 동적 추천.
-   - 비선형 순서(`2 → 3 → 1`, `1 → 4 → 2` 등)로 진행해도 이미 완료한 카드는 제외되고 미완료 후보가 자연스럽게 재정렬됨.
-   - 오프라인·테이블 미생성 환경에서는 서버 전용 폴백 시드(`src/server/oot-catalog.ts`)로 동작하며 클라이언트 번들에는 카드·힌트 원본이 전혀 포함되지 않음.
-   - `localStorage`에는 자유 아이디만 유지하고 진행도(`completed_cards` 포함)는 `zhp_adventures` 기준 서버 저장.
-5. **1·2단계 실플레이 검증 완료 & 던전용 멀티 힌트 주제 구조 도입**:
-   - `1단계: 출발 장비 확보` · `2단계: 데크나무님 속` Switch 2 한국어판 실플레이 기준 검증 완료 (`코키리 비취`, `생명의 그릇`, `황금 스탈튤라`, 새총 `R`/`ZR`, `ZL` 주목, 빅 스탈튤라 배 노출 시 점프 베기 반영).
-   - 한 카드 안에서 막힌 지점별로 `관찰 → 단서 → 해법` 3단계 힌트를 여는 `hintTopics` 구조(`zhp_hints.topic_id`)로 확장해, 데크나무님 속 5개 막힘 지점(큰 거미 / 1층 거미줄 / 지하 불·물길 / 데크 너츠 3마리 / 보스 고마)을 모두 지원.
-   - `3단계: 하이랄 성 잠입` 및 직후 3갈래(`메인 직행` / `안전 준비` / `노래 선행`)는 다음 실플레이 검증 대기 상태로 유지.
+1. **코드·문서 초경량 리셋 & 당근 SEED 디자인**:
+   - 당근 SEED Design(`light-only`) + 시간의 오카리나 컬러 토큰 + 자체 제작 3D 아이콘 5종 유지.
+   - 메인 화면은 스크롤 없는 Top 3 증강 카드 구조와 멀티 주제 3단계 힌트(`관찰 → 단서 → 해법`)를 유지.
+2. **Switch 2판 전 구간 교차 검증 & 한국어 공식 용어 통일**:
+   - 실플레이 기록 + GameWith·IGN Switch 2판 교차 검증 결과를 [`docs/05-switch2-master-map.md`](05-switch2-master-map.md)에 반영.
+   - Switch 2 원터치 단축키(`방향키 위/아래/왼쪽`), 오카리나 12곡 버튼 악보, 빅고론도 리메이크 타이머(`4분 / 2분 30초 / 3분 30초`), 물의 신전 4열쇠·색상 수위선, 가논 3페이즈 개편, 대요정 6곳 루피 기부 조건을 카드·힌트에 반영.
+3. **"슈퍼 헤비 유저" 비선형 추천 엔진 & 전체 32장 카탈로그 구축**:
+   - [`src/server/adventure-engine.ts`](../src/server/adventure-engine.ts): 시대 잠금(`era: child/adult/any`), OR 선행 조건(`requiresAnyFlags`), 막힌 메인 카드의 누락 선행 조건을 자동 역추적해 Top 3로 끌어올리는 **목표 인식 구제 부스트**, 카테고리 균형 Top 3 선별, 엔딩 전환 처리.
+   - [`src/server/oot-catalog.ts`](../src/server/oot-catalog.ts): 라이트 유저 무스트레스 완주 & 보스전 스트레스 완화 중심 **32장 카드(필수 메인 19 + 보스/생존·편의 12 + 엔딩 1)** 및 **65개 퍼즐·보스 힌트 주제(195개 3단계 힌트)** 완비. (100% 수집 요소 제외, `어른의 지갑` 10마리만 최소 예외 유지)
+   - [`src/server/adventure-engine.test.ts`](../src/server/adventure-engine.test.ts): 시대 잠금, 역순 신전(`숲 → 물 → 화염`, `영혼 → 어둠`), 에포나 스킵, 자동 구제, **Top 3 한정 300회 무작위 + 6종 적대적 플레이스루 100% 엔딩 도달 & 32장 전수 도달** 자동 증명.
+4. **Supabase 스키마 단일 원본 동기화 & UI 마감**:
+   - [`scripts/sync-supabase-schema.mjs`](../scripts/sync-supabase-schema.mjs) (`npm run sync:schema`)로 [`supabase/schema.sql`](../supabase/schema.sql)에 `era`, `requires_any_flags`, `is_ending` 컬럼과 32장/195개 힌트 시드를 자동 동기화.
+   - [`src/components/adventure-shell.tsx`](../src/components/adventure-shell.tsx): 헤더 시대·정령석/메달 진행 배지 및 엔딩 완주 축하 상태 추가, [`mockups/01-card-choice.html`](../mockups/01-card-choice.html) 최신 시안 반영.
 
 ## 다음 단계
 
-1. Supabase SQL Editor에서 [`supabase/schema.sql`](../supabase/schema.sql)을 재실행해 `zhp_hints` 멀티 힌트 컬럼·유니크 인덱스 및 1·2단계 검증 시드 반영 확인.
-2. `3단계(하이랄 성 잠입)` → 첫 3갈래를 Switch 2판 직접 플레이로 동선·용어·힌트 검증 및 수정.
+1. Supabase SQL Editor에서 [`supabase/schema.sql`](../supabase/schema.sql)을 재실행해 32장 카드·195개 힌트 시드 반영.
+2. 실제 Switch 2 플레이 중 발견되는 미세 상충 항목(트윈노파 2페이즈 흡수 횟수, 단페이 무덤 낮 입장 여부 등) 확인 시 카탈로그·문서 보정.

@@ -1,6 +1,8 @@
 import { getMessages } from "../i18n/index.ts";
 import type {
+  AdventureProgressView,
   AdventureView,
+  CardEra,
   CardId,
   ChoiceCardView,
   GameId,
@@ -15,7 +17,19 @@ import {
 } from "./oot-catalog.ts";
 
 const PRIORITY_BOOST_BONUS = 30;
+const DIRECT_UNBLOCKER_BONUS = 35;
+const RESCUE_UNBLOCKER_BONUS = 50;
 const MAX_RECOMMENDED_CHOICES = 3;
+
+const SPIRIT_STONE_FLAGS = ["kokiri-emerald", "goron-ruby", "zora-sapphire"] as const;
+const MEDALLION_FLAGS = [
+  "light-medallion",
+  "forest-medallion",
+  "fire-medallion",
+  "water-medallion",
+  "shadow-medallion",
+  "spirit-medallion",
+] as const;
 
 export interface AdventureState {
   gameId: GameId;
@@ -94,31 +108,184 @@ function collectUnlockedFlags(
   return flags;
 }
 
-function computeCardScore(card: CatalogCard, unlockedFlags: Set<string>): number {
+export function isEraAccessible(
+  era: CardEra | undefined,
+  unlockedFlags: Set<string>,
+): boolean {
+  if (!era || era === "any") return true;
+  if (era === "adult") return unlockedFlags.has("adult-era");
+  // 소년기 전용 카드는 성인기 진입 후 숲의 신전(can-time-travel) 전까지 일시 잠금
+  return !unlockedFlags.has("adult-era") || unlockedFlags.has("can-time-travel");
+}
+
+function areRequirementsMet(card: CatalogCard, unlockedFlags: Set<string>): boolean {
+  if (!isEraAccessible(card.era, unlockedFlags)) return false;
+  if (!card.requiresFlags.every((flag) => unlockedFlags.has(flag))) return false;
+  const anyGroups = card.requiresAnyFlags ?? [];
+  return anyGroups.every(
+    (group) => group.length === 0 || group.some((flag) => unlockedFlags.has(flag)),
+  );
+}
+
+function getMissingRequiredFlags(card: CatalogCard, unlockedFlags: Set<string>): string[] {
+  const missing: string[] = [];
+  for (const flag of card.requiresFlags) {
+    if (!unlockedFlags.has(flag)) missing.push(flag);
+  }
+  if (card.era === "adult" && !unlockedFlags.has("adult-era")) {
+    missing.push("adult-era");
+  }
+  if (card.era === "child" && unlockedFlags.has("adult-era") && !unlockedFlags.has("can-time-travel")) {
+    missing.push("can-time-travel");
+  }
+  return missing;
+}
+
+function getUnsatisfiedAnyGroups(
+  card: CatalogCard,
+  unlockedFlags: Set<string>,
+): readonly (readonly string[])[] {
+  return (card.requiresAnyFlags ?? []).filter(
+    (group) => group.length > 0 && !group.some((flag) => unlockedFlags.has(flag)),
+  );
+}
+
+// 막힌 메인 카드의 누락 선행 조건을 역추적해, 현재 열린 비메인 카드 중 메인 진행을 풀어주는 구제 카드 식별
+function collectUnblockerInfo(
+  prospectiveCompleted: Set<CardId>,
+  prospectiveFlags: Set<string>,
+  eligibleCards: readonly CatalogCard[],
+  catalog: AdventureCatalog,
+): { directUnblockers: Set<CardId>; rescueUnblockers: Set<CardId> } {
+  const eligibleIds = new Set(eligibleCards.map((c) => c.id));
+  const eligibleGrantedFlags = new Set<string>();
+  const mainGrantedFlags = new Set<string>();
+
+  for (const card of Object.values(catalog.cards)) {
+    if (prospectiveCompleted.has(card.id)) continue;
+    if (card.category === "main") {
+      for (const flag of card.grantsFlags) mainGrantedFlags.add(flag);
+    }
+    if (eligibleIds.has(card.id)) {
+      for (const flag of card.grantsFlags) eligibleGrantedFlags.add(flag);
+    }
+  }
+
+  // 1) 직전 구제(1-hop): 미완료 메인 카드가 빠진 필수 플래그 중, 메인 카드가 아닌 현재 열린 카드만 줄 수 있는 플래그
+  const directNeededFlags = new Set<string>();
+  const transitiveNeededFlags = new Set<string>();
+
+  for (const card of Object.values(catalog.cards)) {
+    if (prospectiveCompleted.has(card.id) || card.category !== "main") continue;
+    if (areRequirementsMet(card, prospectiveFlags)) continue;
+
+    const missing = getMissingRequiredFlags(card, prospectiveFlags);
+    const unsatisfiedOr = getUnsatisfiedAnyGroups(card, prospectiveFlags);
+
+    for (const flag of missing) {
+      transitiveNeededFlags.add(flag);
+    }
+    for (const group of unsatisfiedOr) {
+      for (const flag of group) transitiveNeededFlags.add(flag);
+    }
+
+    // 메인 카드가 '현재 열린 비메인 카드가 주는 플래그'만 채우면 바로 열릴 때 직전 구제 부스트
+    if (
+      unsatisfiedOr.length === 0 &&
+      missing.length > 0 &&
+      missing.every((flag) => eligibleGrantedFlags.has(flag) && !mainGrantedFlags.has(flag))
+    ) {
+      for (const flag of missing) directNeededFlags.add(flag);
+    }
+  }
+
+  // 2) 전이 폐포(Multi-hop): 막힌 메인 카드를 풀기 위한 다단계 선행 플래그 수집
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const card of Object.values(catalog.cards)) {
+      if (prospectiveCompleted.has(card.id)) continue;
+      if (!card.grantsFlags.some((flag) => transitiveNeededFlags.has(flag))) continue;
+      for (const flag of getMissingRequiredFlags(card, prospectiveFlags)) {
+        if (!transitiveNeededFlags.has(flag)) {
+          transitiveNeededFlags.add(flag);
+          changed = true;
+        }
+      }
+      for (const group of getUnsatisfiedAnyGroups(card, prospectiveFlags)) {
+        for (const flag of group) {
+          if (!transitiveNeededFlags.has(flag)) {
+            transitiveNeededFlags.add(flag);
+            changed = true;
+          }
+        }
+      }
+    }
+  }
+
+  const directUnblockers = new Set<CardId>();
+  const rescueUnblockers = new Set<CardId>();
+
+  for (const card of eligibleCards) {
+    if (card.category === "main") continue;
+    if (card.grantsFlags.some((flag) => directNeededFlags.has(flag))) {
+      directUnblockers.add(card.id);
+    }
+    if (card.grantsFlags.some((flag) => transitiveNeededFlags.has(flag))) {
+      rescueUnblockers.add(card.id);
+    }
+  }
+
+  return { directUnblockers, rescueUnblockers };
+}
+
+function computeCardScore(
+  card: CatalogCard,
+  unlockedFlags: Set<string>,
+  bonus: number = 0,
+): number {
   const boosted =
     card.boostWhenFlags.length > 0 &&
     card.boostWhenFlags.every((flag) => unlockedFlags.has(flag));
-  return card.priority + (boosted ? PRIORITY_BOOST_BONUS : 0);
+  return card.priority + (boosted ? PRIORITY_BOOST_BONUS : 0) + bonus;
 }
 
 export function getEligibleNextCards(
   state: AdventureState,
   catalog: AdventureCatalog = DEFAULT_OOT_CATALOG,
 ): CatalogCard[] {
+  const currentCard = catalog.cards[state.currentCardId];
+  if (currentCard?.isEnding) return [];
+
   const prospectiveCompleted = new Set<CardId>([...state.completedCards, state.currentCardId]);
   const prospectiveFlags = collectUnlockedFlags(prospectiveCompleted, catalog);
 
-  return Object.values(catalog.cards)
-    .filter((card) => {
-      if (prospectiveCompleted.has(card.id)) return false;
-      return card.requiresFlags.every((flag) => prospectiveFlags.has(flag));
-    })
-    .sort((a, b) => {
-      const scoreDiff =
-        computeCardScore(b, prospectiveFlags) - computeCardScore(a, prospectiveFlags);
-      if (scoreDiff !== 0) return scoreDiff;
-      return a.sortOrder - b.sortOrder;
-    });
+  const rawEligible = Object.values(catalog.cards).filter((card) => {
+    if (prospectiveCompleted.has(card.id)) return false;
+    return areRequirementsMet(card, prospectiveFlags);
+  });
+
+  const hasEligibleMain = rawEligible.some((card) => card.category === "main");
+  const { directUnblockers, rescueUnblockers } = collectUnblockerInfo(
+    prospectiveCompleted,
+    prospectiveFlags,
+    rawEligible,
+    catalog,
+  );
+
+  const bonusFor = (card: CatalogCard): number => {
+    if (!hasEligibleMain && rescueUnblockers.has(card.id)) return RESCUE_UNBLOCKER_BONUS;
+    if (directUnblockers.has(card.id)) return DIRECT_UNBLOCKER_BONUS;
+    return 0;
+  };
+
+  return [...rawEligible].sort((a, b) => {
+    const scoreDiff =
+      computeCardScore(b, prospectiveFlags, bonusFor(b)) -
+      computeCardScore(a, prospectiveFlags, bonusFor(a));
+    if (scoreDiff !== 0) return scoreDiff;
+    return a.sortOrder - b.sortOrder;
+  });
 }
 
 export function selectRecommendedNextCards(
@@ -127,17 +294,40 @@ export function selectRecommendedNextCards(
   maxChoices: number = MAX_RECOMMENDED_CHOICES,
 ): CatalogCard[] {
   const eligible = getEligibleNextCards(state, catalog);
-  if (!eligible.length) return [];
+  if (!eligible.length || maxChoices <= 0) return [];
+
+  // 최종 보스 클리어 직후 엔딩 카드가 열렸다면 군더더기 없이 엔딩으로 단일 유도
+  const endingCard = eligible.find((card) => card.isEnding);
+  if (endingCard) {
+    return [endingCard];
+  }
 
   const picked: CatalogCard[] = [];
+  const hasPicked = (id: CardId) => picked.some((existing) => existing.id === id);
+
+  // 1순위: 최우선 메인 직행 카드 (열린 메인이 없으면 자동 구제된 최상위 카드)
   const topMain = eligible.find((card) => card.category === "main");
   if (topMain) {
     picked.push(topMain);
+  } else {
+    picked.push(eligible[0]);
   }
+
+  // 2~3순위: 점수 순으로 채우되, 1·2순위가 모두 메인 갈래이고 생존/편의 카드가 열려 있으면
+  // 마지막 슬롯(3순위)은 최고 점수 생존·보스 준비 또는 이동 편의 카드로 균형을 맞춘다.
+  const topNonMain = eligible.find((card) => card.category !== "main" && !hasPicked(card.id));
 
   for (const card of eligible) {
     if (picked.length >= maxChoices) break;
-    if (picked.some((existing) => existing.id === card.id)) continue;
+    if (hasPicked(card.id)) continue;
+
+    const isLastSlot = picked.length === maxChoices - 1;
+    const allPickedAreMain = picked.every((item) => item.category === "main");
+    if (isLastSlot && allPickedAreMain && card.category === "main" && topNonMain) {
+      picked.push(topNonMain);
+      break;
+    }
+
     picked.push(card);
   }
 
@@ -200,6 +390,23 @@ export function applyRevealHint(
   };
 }
 
+function buildProgressView(
+  state: AdventureState,
+  card: CatalogCard,
+  catalog: AdventureCatalog,
+): AdventureProgressView {
+  const completedFlags = collectUnlockedFlags(state.completedCards, catalog);
+  const stones = SPIRIT_STONE_FLAGS.filter((flag) => completedFlags.has(flag)).length;
+  const medallions = MEDALLION_FLAGS.filter((flag) => completedFlags.has(flag)).length;
+  return {
+    era: completedFlags.has("adult-era") ? "adult" : "child",
+    stones,
+    medallions,
+    completedCount: state.completedCards.length,
+    isEnding: Boolean(card.isEnding),
+  };
+}
+
 export function buildAdventureView(
   state: AdventureState,
   catalog: AdventureCatalog = DEFAULT_OOT_CATALOG,
@@ -257,7 +464,9 @@ export function buildAdventureView(
       steps: card.steps,
       referenceUrl: card.referenceUrl,
       hintTopics,
+      isEnding: Boolean(card.isEnding),
     },
+    progress: buildProgressView(state, card, catalog),
     nextChoices,
     canGoBack: state.selectedHistory.length > 0,
   };

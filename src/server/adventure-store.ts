@@ -1,5 +1,5 @@
 import "server-only";
-import type { CardCategory, GameId } from "@/api/types";
+import type { CardCategory, CardEra, GameId } from "@/api/types";
 import {
   ADVENTURES_TABLE,
   CARDS_TABLE,
@@ -36,8 +36,21 @@ function normalizeCategory(value: unknown): CardCategory {
   return "main";
 }
 
+function normalizeEra(value: unknown): CardEra {
+  if (value === "child" || value === "adult" || value === "any") return value;
+  return "any";
+}
+
 function normalizeStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+}
+
+function normalizeFlagGroups(value: unknown): string[][] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((group): group is unknown[] => Array.isArray(group))
+    .map((group) => group.filter((item): item is string => typeof item === "string"))
+    .filter((group) => group.length > 0);
 }
 
 function buildCatalogFromRows(
@@ -99,6 +112,8 @@ function buildCatalogFromRows(
     cards[row.card_id] = {
       id: row.card_id,
       category: normalizeCategory(row.category),
+      era: normalizeEra(row.era),
+      isEnding: Boolean(row.is_ending),
       stepLabel: row.step_label,
       title: row.title,
       icon: row.icon,
@@ -106,6 +121,7 @@ function buildCatalogFromRows(
       referenceUrl: row.reference_url,
       hintTopics,
       requiresFlags: normalizeStringArray(row.requires_flags),
+      requiresAnyFlags: normalizeFlagGroups(row.requires_any_flags),
       grantsFlags: normalizeStringArray(row.grants_flags),
       priority: typeof row.priority === "number" ? row.priority : 50,
       boostWhenFlags: normalizeStringArray(row.boost_when_flags),
@@ -131,7 +147,7 @@ export async function readAdventureCatalog(gameId: GameId = "oot"): Promise<Adve
     supabase
       .from(CARDS_TABLE)
       .select(
-        "game_id, card_id, is_initial, category, step_label, title, icon, steps, reference_url, hint_question, requires_flags, grants_flags, priority, boost_when_flags, sort_order",
+        "game_id, card_id, is_initial, is_ending, era, category, step_label, title, icon, steps, reference_url, hint_question, requires_flags, requires_any_flags, grants_flags, priority, boost_when_flags, sort_order",
       )
       .eq("game_id", gameId)
       .order("sort_order", { ascending: true }),

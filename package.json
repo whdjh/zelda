@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test src/lib/*.test.ts src/server/*.test.ts src/api/*.test.ts",
+    "sync:schema": "node scripts/sync-supabase-schema.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "check": "npm run check:docs && npm run lint && npm run typecheck && npm test"
   },

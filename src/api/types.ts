@@ -3,6 +3,7 @@ import type { AdventureIdErrorCode } from "../lib/adventure-id.ts";
 export type GameId = "oot";
 export type CardId = string;
 export type CardCategory = "main" | "safety" | "utility";
+export type CardEra = "child" | "adult" | "any";
 export type HintRevealMode = "next" | "all";
 
 export interface RevealedHintView {
@@ -32,6 +33,14 @@ export interface ChoiceCardView {
   description: string;
 }
 
+export interface AdventureProgressView {
+  era: "child" | "adult";
+  stones: number;
+  medallions: number;
+  completedCount: number;
+  isEnding: boolean;
+}
+
 export interface AdventureView {
   gameId: GameId;
   card: {
@@ -42,7 +51,9 @@ export interface AdventureView {
     steps: readonly string[];
     referenceUrl: string;
     hintTopics: HintTopicView[];
+    isEnding: boolean;
   };
+  progress: AdventureProgressView;
   nextChoices: ChoiceCardView[];
   canGoBack: boolean;
 }

@@ -34,6 +34,11 @@ export const ko = {
     chooseBranchTitle: "다음 갈래 선택",
     prevStep: "이전으로",
     nextPending: "직접 플레이 검증 후 다음 갈래가 이어집니다.",
+    endingComplete: "엔딩 완주! 하이랄에 평화가 찾아왔습니다.",
+    eraChild: "소년기",
+    eraAdult: "성인기",
+    stonesLabel: "정령석",
+    medallionsLabel: "메달",
     hintLevels: {
       1: "힌트 1 · 관찰",
       2: "힌트 2 · 단서",

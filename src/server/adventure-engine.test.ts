@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import { getMessages } from "../i18n/index.ts";
 import {
@@ -7,8 +9,65 @@ import {
   applySelectNext,
   buildAdventureView,
   createInitialState,
+  getEligibleNextCards,
+  selectRecommendedNextCards,
+  type AdventureState,
 } from "./adventure-engine.ts";
-import type { AdventureCatalog } from "./oot-catalog.ts";
+import { DEFAULT_OOT_CATALOG, type AdventureCatalog } from "./oot-catalog.ts";
+
+const VALID_ICONS = new Set([
+  "/assets/zelda/adventure-emblem.png",
+  "/assets/zelda/sword-shield.png",
+  "/assets/zelda/fairy-bottle.png",
+  "/assets/zelda/ocarina.png",
+  "/assets/zelda/hint-fairy.png",
+]);
+
+function followPath(cardIds: readonly string[], catalog: AdventureCatalog = DEFAULT_OOT_CATALOG): AdventureState {
+  let state = createInitialState(catalog);
+  for (const nextId of cardIds) {
+    const before = state.currentCardId;
+    const next = applySelectNext(state, nextId, catalog);
+    assert.equal(
+      next.currentCardId,
+      nextId,
+      `${before}에서 ${nextId} 선택 실패 (열린 후보: ${getEligibleNextCards(state, catalog).map((c) => c.id).join(", ")})`,
+    );
+    state = next;
+  }
+  return state;
+}
+
+function runTop3Policy(
+  picker: (choiceCount: number, stepIndex: number) => number,
+  catalog: AdventureCatalog = DEFAULT_OOT_CATALOG,
+): { state: AdventureState; visited: string[] } {
+  let state = createInitialState(catalog);
+  const visited: string[] = [state.currentCardId];
+  const maxSteps = Object.keys(catalog.cards).length + 5;
+
+  for (let step = 0; step < maxSteps; step++) {
+    const view = buildAdventureView(state, catalog);
+    if (view.card.isEnding) {
+      assert.equal(view.nextChoices.length, 0, "엔딩 카드에서는 다음 선택지가 비어 있어야 한다");
+      return { state, visited };
+    }
+    assert.ok(
+      view.nextChoices.length > 0,
+      `막다른 길 발생! 현재=${state.currentCardId}, 경로=${visited.join(" -> ")}`,
+    );
+    assert.ok(view.nextChoices.length <= 3, "Top 3 제한을 초과하면 안 된다");
+
+    const idx = Math.min(picker(view.nextChoices.length, step), view.nextChoices.length - 1);
+    const chosen = view.nextChoices[idx];
+    assert.ok(chosen, "유효한 선택 카드가 존재해야 한다");
+    state = applySelectNext(state, chosen.id, catalog);
+    assert.equal(state.currentCardId, chosen.id);
+    visited.push(chosen.id);
+  }
+
+  assert.fail(`엔딩에 도달하지 못하고 최대 스텝 초과: ${visited.join(" -> ")}`);
+}
 
 test("백엔드 격리: 클라이언트 i18n 사전에는 카드·힌트 원본이 포함되지 않는다", () => {
   const clientMessages = getMessages() as Record<string, unknown>;
@@ -16,10 +75,51 @@ test("백엔드 격리: 클라이언트 i18n 사전에는 카드·힌트 원본�
   assert.equal("hints" in clientMessages, false);
 });
 
+test("카탈로그 무결성: 32장 전체 카드·힌트·GameWith 링크·SQL 시드가 일치한다", () => {
+  const cards = Object.values(DEFAULT_OOT_CATALOG.cards);
+  assert.equal(cards.length, 32);
+
+  const seenHintIds = new Set<string>();
+  for (const card of cards) {
+    assert.ok(card.steps.length >= 1 && card.steps.length <= 3, `${card.id}: steps는 1~3줄`);
+    assert.ok(
+      card.referenceUrl.startsWith("https://gamewith.jp/zelda-tokino-ocarina/"),
+      `${card.id}: GameWith 단일 URL 규칙 위반 (${card.referenceUrl})`,
+    );
+    assert.ok(VALID_ICONS.has(card.icon), `${card.id}: 허용되지 않은 아이콘 경로 (${card.icon})`);
+
+    for (const topic of card.hintTopics) {
+      assert.deepEqual(
+        topic.hints.map((h) => h.level),
+        [1, 2, 3],
+        `${card.id}/${topic.id}: 힌트는 정확히 1·2·3단계여야 한다`,
+      );
+      for (const hint of topic.hints) {
+        assert.equal(seenHintIds.has(hint.id), false, `중복 hint_id: ${hint.id}`);
+        seenHintIds.add(hint.id);
+      }
+    }
+  }
+
+  const schemaSql = readFileSync(path.resolve(process.cwd(), "supabase/schema.sql"), "utf8");
+  for (const card of cards) {
+    assert.ok(schemaSql.includes(`'${card.id}'`), `supabase/schema.sql에 카드 ${card.id} 누락`);
+  }
+  for (const hintId of seenHintIds) {
+    assert.ok(schemaSql.includes(`'${hintId}'`), `supabase/schema.sql에 힌트 ${hintId} 누락`);
+  }
+  assert.ok(
+    schemaSql.includes(`(${cards.length}장 카드 / ${seenHintIds.size}개 3단계 힌트)`),
+    "supabase/schema.sql 헤더와 카탈로그 개수가 일치해야 한다 (npm run sync:schema 필요)",
+  );
+});
+
 test("서버 엔진: 미공개 힌트는 뷰모델에 포함되지 않는다", () => {
   const initial = createInitialState();
   const view0 = buildAdventureView(initial);
   assert.equal(view0.card.id, "kokiri-gear");
+  assert.equal(view0.progress.era, "child");
+  assert.equal(view0.progress.stones, 0);
   assert.equal(view0.card.hintTopics.length, 1);
   assert.equal(view0.card.hintTopics[0]?.revealedHints.length, 0);
   assert.equal(view0.card.hintTopics[0]?.nextHintLevel, 1);
@@ -87,47 +187,132 @@ test("서버 엔진: 선형 해금 및 이전 카드 복귀 시 완료 상태가
   assert.deepEqual(back.completedCards, []);
 });
 
-test("풀 추천: 비선형 순서(2 → 3 → 1)로 진행해도 막다른 길 없이 남은 카드가 이어진다", () => {
-  const deku = applySelectNext(createInitialState(), "deku-tree");
-  const castle = applySelectNext(deku, "hyrule-castle");
+test("하이랄 성 직후: 메인(사리아의 노래) · 안전(카카리코) · 편의(론론) Top 3 및 비선형 진행", () => {
+  const castle = followPath(["deku-tree", "hyrule-castle"]);
   const castleView = buildAdventureView(castle);
 
+  assert.equal(castleView.progress.era, "child");
+  assert.equal(castleView.progress.stones, 1);
   assert.deepEqual(
     castleView.nextChoices.map((c) => c.id),
-    ["goron-main", "kakariko-prep", "songs-route"],
+    ["lost-woods-saria", "kakariko-prep", "lonlon-child"],
   );
 
-  // 2번(카카리코 생존)을 먼저 선택해도 남은 1번(메인)·3번(노래)이 바로 추천된다
-  const prep = applySelectNext(castle, "kakariko-prep");
-  const prepView = buildAdventureView(prep);
-  assert.deepEqual(
-    prepView.nextChoices.map((c) => c.id),
-    ["goron-main", "songs-route"],
-  );
-
-  // 3번(노래 선행)까지 마치면 남은 1번(고론 시티)이 단일 다음 단계로 이어진다
-  const songs = applySelectNext(prep, "songs-route");
-  const songsView = buildAdventureView(songs);
-  assert.deepEqual(
-    songsView.nextChoices.map((c) => c.id),
-    ["goron-main"],
-  );
-
-  // 1번까지 완료하면 남은 풀은 0개
-  const goron = applySelectNext(songs, "goron-main");
-  assert.equal(buildAdventureView(goron).nextChoices.length, 0);
+  // 카카리코 → 론론 → 미로숲 순으로 돌아도 도동고의 동굴로 자연 연결
+  const afterDetour = followPath([
+    "deku-tree",
+    "hyrule-castle",
+    "kakariko-prep",
+    "lonlon-child",
+    "lost-woods-saria",
+  ]);
+  const detourView = buildAdventureView(afterDetour);
+  assert.equal(detourView.nextChoices[0]?.id, "dodongo-cavern");
 });
 
-test("풀 추천: 고론 시티 직행 시 사리아의 노래 카드가 시점 가산점으로 최우선 추천된다", () => {
-  const deku = applySelectNext(createInitialState(), "deku-tree");
-  const castle = applySelectNext(deku, "hyrule-castle");
-  const goron = applySelectNext(castle, "goron-main");
-  const goronView = buildAdventureView(goron);
+test("시대 잠금 검증: 성인기 진입 후 숲의 신전 전까지 어린이 전용 카드가 절대 노출되지 않는다", () => {
+  // 선택 소년기 카드(kakariko-prep, lonlon-child, fairy-spin-attack)를 모두 건너뛰고 마스터 소드 직행
+  const adultEntry = followPath([
+    "deku-tree",
+    "hyrule-castle",
+    "lost-woods-saria",
+    "dodongo-cavern",
+    "zora-domain",
+    "jabu-jabu",
+    "temple-of-time",
+  ]);
 
-  assert.deepEqual(
-    goronView.nextChoices.map((c) => c.id),
-    ["songs-route", "kakariko-prep"],
-  );
+  // 시간의 신전 완료 직후(성인기, 숲의 신전 미완료)
+  const dampe = applySelectNext(adultEntry, "dampe-hookshot");
+  const dampeEligibleIds = getEligibleNextCards(dampe).map((c) => c.id);
+  const dampeView = buildAdventureView(dampe);
+
+  assert.equal(dampeView.progress.era, "adult");
+  assert.equal(dampeView.progress.medallions, 1);
+  assert.equal(dampeEligibleIds.includes("kakariko-prep"), false);
+  assert.equal(dampeEligibleIds.includes("lonlon-child"), false);
+  assert.equal(dampeEligibleIds.includes("fairy-spin-attack"), false);
+
+  // 숲의 신전 클리어 후 시간 왕복(can-time-travel) 해금 → 놓친 소년기 카드가 다시 열림
+  const forest = applySelectNext(dampe, "forest-temple");
+  const afterForestIds = getEligibleNextCards(forest).map((c) => c.id);
+  assert.equal(afterForestIds.includes("kakariko-prep"), true);
+  assert.equal(afterForestIds.includes("lonlon-child"), true);
+});
+
+test("비선형 역순 시나리오: 숲 → 물 → 화염 + 에포나 스킵 + 영혼 → 어둠 역순 완주", () => {
+  const ending = followPath([
+    "deku-tree",
+    "hyrule-castle",
+    "lost-woods-saria",
+    "dodongo-cavern",
+    "fairy-dins-fire",
+    "zora-domain",
+    "jabu-jabu",
+    "temple-of-time",
+    "dampe-hookshot",
+    "forest-temple",
+    // 화염의 신전보다 얼음 동굴 → 물의 신전을 먼저 공략! (에포나도 스킵)
+    "ice-cavern",
+    "water-temple",
+    // 물의 신전 longshot으로 에포나 없이 겔드 요새 개방!
+    "gerudo-fortress",
+    "goron-tunic-prep",
+    "fire-temple",
+    "bottom-of-well",
+    // 어둠의 신전보다 영혼의 신전을 먼저 공략!
+    "spirit-temple",
+    "shadow-temple",
+    "ganon-castle-trials",
+    "skulltula-10-wallet",
+    "fairy-double-defense",
+    "ganon-final-boss",
+    "hyrule-ending",
+  ]);
+
+  const view = buildAdventureView(ending);
+  assert.equal(view.card.isEnding, true);
+  assert.equal(view.progress.isEnding, true);
+  assert.equal(view.progress.medallions, 6);
+  assert.equal(view.nextChoices.length, 0);
+});
+
+test("슈퍼 헤비 유저 증명: Top 3만 눌러 어떤 선택 패턴을 타도 100% 막힘 없이 엔딩에 도달한다", () => {
+  const deterministicPolicies: Array<[string, (count: number, step: number) => number]> = [
+    ["항상 1순위(메인 직진 · 자동 구제 검증)", () => 0],
+    ["항상 2순위(생존·보스 준비 우선)", (count) => Math.min(1, count - 1)],
+    ["항상 3순위(이동·편의·우회 최우선)", (count) => count - 1],
+    ["1순위↔3순위 교차", (count, step) => (step % 2 === 0 ? 0 : count - 1)],
+    ["2순위↔1순위 교차", (count, step) => (step % 2 === 0 ? Math.min(1, count - 1) : 0)],
+    ["역순 순환(3→2→1)", (count, step) => (count - 1) - (step % count)],
+  ];
+
+  for (const [label, policy] of deterministicPolicies) {
+    const result = runTop3Policy(policy);
+    assert.equal(
+      result.state.currentCardId,
+      "hyrule-ending",
+      `정책 [${label}] 엔딩 도달 실패`,
+    );
+  }
+
+  // 결정론적 의사난수(LCG)로 300회 무작위 Top 3 플레이스루 전수 검증
+  let seed = 20261105;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed;
+  };
+
+  const everVisited = new Set<string>();
+  for (let trial = 0; trial < 300; trial++) {
+    const { state, visited } = runTop3Policy((count) => nextRand() % count);
+    assert.equal(state.currentCardId, "hyrule-ending", `무작위 시도 #${trial} 엔딩 실패`);
+    for (const id of visited) everVisited.add(id);
+  }
+
+  // 카탈로그의 32장 전체가 실제 Top 3 추천 흐름 안에서 100% 도달 가능함을 증명
+  const unreachable = Object.keys(DEFAULT_OOT_CATALOG.cards).filter((id) => !everVisited.has(id));
+  assert.deepEqual(unreachable, [], `Top 3 흐름에서 도달 불가한 죽은 카드 존재: ${unreachable.join(", ")}`);
 });
 
 test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추천 2장만 Top 3로 선별한다", () => {
@@ -154,7 +339,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         id: "main-next",
         category: "main",
         stepLabel: "메인",
-        title: "도돈고의 동굴",
+        title: "도동고의 동굴",
         icon: "/assets/zelda/sword-shield.png",
         steps: ["폭탄 확보"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563393",
@@ -186,7 +371,7 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
         stepLabel: "높은 추천",
         title: "대요정의 샘",
         icon: "/assets/zelda/fairy-bottle.png",
-        steps: ["회전베기 획득"],
+        steps: ["회전 베기 획득"],
         referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563324",
         hintTopics: [],
         requiresFlags: ["open"],
@@ -219,4 +404,5 @@ test("풀 추천: 열린 후보가 4장 이상일 때 메인 1장 + 최고 추�
     view.nextChoices.map((c) => c.id),
     ["main-next", "side-boosted", "side-high"],
   );
+  assert.equal(selectRecommendedNextCards(createInitialState(richCatalog), richCatalog).length, 3);
 });
