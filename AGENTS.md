@@ -8,16 +8,12 @@
 - **100% 수집 공략은 제외**한다(실시간 지도·수집품 추적은 공식 `ZELDA NOTES` 영역).
 - 퍼즐은 직접 풀 재미를 지키고, **관찰 → 단서 → 해법 3단계 힌트**를 요청받을 때만 DOM에 렌더링한다.
 - 외부 참고 공략 링크는 **GameWith 한 곳**으로 통일한다.
-- 공략과 카드를 한 번에 대량 작성하지 않고, **사용자와 함께 플레이하며 검증된 구간만 한 장씩 적립**한다.
+- 카탈로그([`src/server/oot-catalog.ts`](src/server/oot-catalog.ts)) 수정·보정 시 추측으로 지어내지 않고 실플레이·교차 검증된 사실만 반영하며, 변경 후 `npm run sync:schema`로 [`supabase/schema.sql`](supabase/schema.sql)을 동기화한다.
 
 ## 먼저 읽을 문서
 
-- `START-HERE.md`
-- `docs/01-product-direction.md`
-- `docs/02-design-system.md`
-- `docs/03-supabase-login.md`
-- `docs/04-status.md`
-- `docs/05-switch2-master-map.md`
+- [`README.md`](README.md)
+- [`docs/switch2-master-map.md`](docs/switch2-master-map.md)
 
 ## 절대 지킬 규칙
 
@@ -29,7 +25,7 @@
 
 ## 개발 명령
 
-- Node 24, npm: `npm ci`, `npm run dev`, `npm run check`, `npm run build`
+- Node 24, npm: `npm ci`, `npm run dev`, `npm run check`, `npm run build`, `npm run sync:schema`
 - 이미지셋: `public/assets/zelda/`
 - Supabase SQL: `supabase/schema.sql` (`zhp_` prefix 필수)
 

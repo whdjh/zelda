@@ -12,7 +12,7 @@ async function markdownFiles(directory) {
   return files.flat();
 }
 
-const files = ["README.md", "START-HERE.md", "AGENTS.md", ...await markdownFiles("docs")];
+const files = ["README.md", "AGENTS.md", ...await markdownFiles("docs")];
 const errors = [];
 let checked = 0;
 for (const file of files) {
