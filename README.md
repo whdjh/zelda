@@ -19,7 +19,6 @@ npm run dev
 ```
 
 - 검증: `npm run check && npm run build`
-- 기능별 목업 HTML: `mockups/index.html`
 
 ## 문서
 

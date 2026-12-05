@@ -25,12 +25,11 @@
 2. **디자인은 당근 SEED Design(라이트 톤) + 자체 젤다 이미지셋.** SEED 기본 컴포넌트·토큰을 우선 사용하고 중복 래퍼나 임의 다크 테마를 만들지 않는다. 외부 저작권 이미지·공략 문장 복제 금지.
 3. **로그인은 개인정보 없는 자유 아이디 방식.** 이메일·전화번호·비밀번호·JWT를 수집하지 않는다. `localStorage`에 아이디를 저장해 로그인을 유지하고, 서버 동기화는 공유 Supabase 프로젝트의 **`zhp_` 접두사 테이블**(`zhp_adventures`)만 사용한다.
 4. **보안과 환경변수.** `service_role` 키는 절대 사용하지 않는다. 실제 키는 `.env.local`에만 두고 커밋·로그에 남기지 않는다.
-5. **과잉 설계 금지.** `useState` 우선, 불필요한 상태 라이브러리(Jotai/Zustand)나 범용 래퍼(`Base*`/`Generic*`) 금지. 기능별 목업 HTML(`mockups/`)로 먼저 확인하고 실제 앱에 옮긴다.
+5. **과잉 설계 금지.** `useState` 우선, 불필요한 상태 라이브러리(Jotai/Zustand)나 범용 래퍼(`Base*`/`Generic*`) 금지.
 
 ## 개발 명령
 
 - Node 24, npm: `npm ci`, `npm run dev`, `npm run check`, `npm run build`
-- 목업 HTML: `mockups/index.html`
 - 이미지셋: `public/assets/zelda/`
 - Supabase SQL: `supabase/schema.sql` (`zhp_` prefix 필수)
 

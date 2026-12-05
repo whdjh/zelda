@@ -16,7 +16,7 @@
    - [`src/server/adventure-engine.test.ts`](../src/server/adventure-engine.test.ts): 시대 잠금, 역순 신전(`숲 → 물 → 화염`, `영혼 → 어둠`), 에포나 스킵, 자동 구제, **Top 3 한정 300회 무작위 + 6종 적대적 플레이스루 100% 엔딩 도달 & 32장 전수 도달** 자동 증명.
 4. **Supabase 스키마 단일 원본 동기화 & UI 마감**:
    - [`scripts/sync-supabase-schema.mjs`](../scripts/sync-supabase-schema.mjs) (`npm run sync:schema`)로 [`supabase/schema.sql`](../supabase/schema.sql)에 `era`, `requires_any_flags`, `is_ending` 컬럼과 32장/195개 힌트 시드를 자동 동기화.
-   - [`src/components/adventure-shell.tsx`](../src/components/adventure-shell.tsx): 헤더 시대·정령석/메달 진행 배지 및 엔딩 완주 축하 상태 추가, [`mockups/01-card-choice.html`](../mockups/01-card-choice.html) 최신 시안 반영.
+   - [`src/components/adventure-shell.tsx`](../src/components/adventure-shell.tsx): 헤더 시대·정령석/메달 진행 배지 및 엔딩 완주 축하 상태 추가.
 
 5. **성능 최적화 & 경량화 완료**:
    - 자체 젤다 아이콘 5종을 160×160 WebP로 최적화(299KB → 11KB, -96%) + 불변 캐시 헤더(`max-age=31536000, immutable`).
