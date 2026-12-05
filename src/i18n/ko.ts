@@ -4,6 +4,8 @@ export const ko = {
     description: "시간의 오카리나 모험 내비게이션",
     skipToMain: "본문으로 건너뛰기",
     goHome: "홈으로",
+    unofficialNotice: "비공식 팬 제작 공략 가이드이며 Nintendo와 무관합니다.",
+    openSourceNotice: "오픈소스 고지",
   },
   login: {
     title: "시간의 오카리나",

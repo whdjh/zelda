@@ -115,6 +115,18 @@ export function AdventureLoginCard({
           </ActionButton>
         </div>
       </form>
+
+      <p className="mt-x4 border-t border-stroke-neutral-muted pt-x3 text-center t1-regular text-fg-neutral-subtle">
+        {t.app.unofficialNotice}{" · "}
+        <a
+          href="/licenses/seed-design-NOTICE.txt"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
+          {t.app.openSourceNotice}
+        </a>
+      </p>
     </section>
   );
 }

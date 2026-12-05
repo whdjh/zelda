@@ -49,6 +49,17 @@ export function AdventureAccountSheet({
                 >
                   {t.login.switchId}
                 </ActionButton>
+                <p className="pt-x1 text-center t1-regular text-fg-neutral-subtle">
+                  {t.app.unofficialNotice}{" · "}
+                  <a
+                    href="/licenses/seed-design-NOTICE.txt"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    {t.app.openSourceNotice}
+                  </a>
+                </p>
               </div>
             </BottomSheet.Body>
             <BottomSheet.CloseButton aria-label={t.login.closeSheet}>×</BottomSheet.CloseButton>
