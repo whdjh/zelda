@@ -1,6 +1,7 @@
 "use client";
 
-import { ActionButton } from "@seed-design/react";
+import { ActionButton, ProgressCircle } from "@seed-design/react";
+import type { CSSProperties } from "react";
 import type { CardCategory, ChoiceCardView } from "@/api/types";
 import { getMessages } from "@/i18n";
 import { renderLoadingLabel } from "./loading-label";
@@ -64,6 +65,16 @@ const CARD_TONE: Record<
 const DEAL_CLASSES = ["zhp-deck-deal-0", "zhp-deck-deal-1", "zhp-deck-deal-2"] as const;
 const GATHER_CLASSES = ["zhp-deck-gather-0", "zhp-deck-gather-1", "zhp-deck-gather-2"] as const;
 const FAN_CLASSES = ["zhp-deck-fan-0", "zhp-deck-fan-1", "zhp-deck-fan-2"] as const;
+
+const CARD_SPINNER_STYLE = {
+  "--size": "14px",
+  "--thickness": "2px",
+} as CSSProperties;
+
+const PILL_SPINNER_STYLE = {
+  "--size": "11px",
+  "--thickness": "1.75px",
+} as CSSProperties;
 
 export function AdventureAugmentPicker({
   choices,
@@ -179,11 +190,24 @@ export function AdventureAugmentPicker({
                       </span>
                     )}
                     <span
-                      className={`inline-block rounded-full px-x2 py-0.5 t1-bold sm:hidden ${
+                      className={`inline-flex items-center gap-x1 rounded-full px-x2 py-0.5 t1-bold sm:hidden ${
                         isPicking ? tone.activePill : tone.pill
                       }`}
                     >
-                      {tone.suit} {categoryLabel}
+                      {isPicking ? (
+                        <ProgressCircle.Root
+                          size="inherit"
+                          tone="inherit"
+                          style={PILL_SPINNER_STYLE}
+                          aria-hidden="true"
+                        >
+                          <ProgressCircle.Track />
+                          <ProgressCircle.Range />
+                        </ProgressCircle.Root>
+                      ) : (
+                        <span aria-hidden="true">{tone.suit}</span>
+                      )}
+                      <span>{categoryLabel}</span>
                     </span>
                     <span className="t1-regular text-fg-neutral-muted">{choice.badge}</span>
                   </div>
@@ -197,13 +221,24 @@ export function AdventureAugmentPicker({
                 {/* 데스크톱 하단 선택 바 */}
                 <div className="hidden w-full items-center justify-between gap-x2 border-t border-stroke-neutral-muted pt-x2 sm:flex">
                   <span
-                    className={`flex-1 rounded-r2 px-x2 py-x1 t2-bold transition-colors ${
+                    className={`inline-flex flex-1 items-center justify-center gap-x1.5 rounded-r2 px-x2 py-x1 t2-bold transition-colors ${
                       isPicking
                         ? tone.activePill
                         : "bg-bg-neutral-muted text-fg-neutral-muted group-hover:bg-bg-brand-weak group-hover:text-fg-brand-contrast"
                     }`}
                   >
-                    {renderLoadingLabel(isPicking, t.guide.augmentSelectPrompt)}
+                    {isPicking && (
+                      <ProgressCircle.Root
+                        size="inherit"
+                        tone="inherit"
+                        style={CARD_SPINNER_STYLE}
+                        aria-hidden="true"
+                      >
+                        <ProgressCircle.Track />
+                        <ProgressCircle.Range />
+                      </ProgressCircle.Root>
+                    )}
+                    <span>{t.guide.augmentSelectPrompt}</span>
                   </span>
                 </div>
               </div>
