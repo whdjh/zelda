@@ -74,7 +74,7 @@
 4. **하이랄 성 직후 자유 갈래 풀 (비선형 구간 #1)**
    - **메인 직행 · 데스마운틴 & 고론 시티**: `zelda-letter`(카카리코 관문) + `zelda-lullaby`(다루니아 방 문) → 다루니아 대면(`goron-city-visited`) → **`sarias-song` 없으면 여기서 되돌아감** → 사리아의 노래 연주 → **고론의 팔찌(`goron-bracelet`)**
      - 카드 엔진 규칙: 팔찌 획득 카드는 반드시 `sarias-song`을 요구한다. 다루니아 대면 카드(`goron-main`)는 `goron-bracelet`을 지급하지 않는다.
-   - **안전 준비 · 카카리코 생존 & 묘지**: 닭 7마리(빈 병) + 밤 묘지 꽃 비석(무료 하일리아 방패, 소년기 웅크려 방어) + 왕가의 무덤(`zelda-lullaby` → `suns-song`)
+   - **안전 준비 · 카카리코 생존 & 묘지**: 닭 7마리(빈 병) + 묘지 안쪽 2·5 배열 비석 중 5개 줄 왼쪽에서 두 번째 꽃 비석(낮에도 가능, 실플레이 확인 · 무료 하일리아 방패, 소년기 웅크려 방어) + 왕가의 무덤(`zelda-lullaby` → `suns-song`)
      - ⚠️ 성인은 데크 방패를 쓸 수 없으므로 **하일리아 방패는 성인기 진입 전 사실상 필수**(원작 기준 카카리코 잡화점 구매도 가능)
    - **노래 선행 · 론론 목장 & 미혹의 숲**: `talon-awake` → 에포나의 노래(`eponas-song`) + 타론 슈퍼 닭(10루피, 빈 병) / `zelda-letter` → 숲의 성역 `sarias-song` (고론 시티 필수!)
    - GameWith: 고론 시티 `https://gamewith.jp/zelda-tokino-ocarina/570651`, 카카리코 `https://gamewith.jp/zelda-tokino-ocarina/570654`, 묘지 `https://gamewith.jp/zelda-tokino-ocarina/570653`, 론론 목장 `https://gamewith.jp/zelda-tokino-ocarina/570656`, 미혹의 숲 `https://gamewith.jp/zelda-tokino-ocarina/570659`
