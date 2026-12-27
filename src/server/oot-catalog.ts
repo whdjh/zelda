@@ -1144,7 +1144,7 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
             {
               id: "forest-well-2",
               level: 2,
-              text: "파란 블록 앞에서 시간의 노래(ALR A-L-R)를 연주해 길을 연 뒤 2층 스탈포스 방(1+2마리)을 깨세요. 활을 얻은 뒤엔 들어왔던 문 위를 올려다보세요.",
+              text: "파란 블록 앞에서 시간의 노래(ALR ALR)를 연주해 길을 연 뒤 2층 스탈포스 방(1+2마리)을 깨세요. 활을 얻은 뒤엔 들어왔던 문 위를 올려다보세요.",
             },
             {
               id: "forest-well-3",
