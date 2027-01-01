@@ -76,27 +76,63 @@ export function AdventureHintPanel({
 
       {activeTopic.revealedHints.length > 0 && (
         <ol className="mb-x3 flex flex-col gap-x2" aria-live="polite">
-          {activeTopic.revealedHints.map((hint) => (
-            <li
-              key={hint.id}
-              className={
-                hint.isSolution
-                  ? "zhp-hint-enter rounded-r3 bg-bg-warning-weak p-x3"
-                  : "zhp-hint-enter rounded-r3 bg-bg-layer-default p-x3"
-              }
-            >
-              <p
+          {activeTopic.revealedHints.map((hint) => {
+            const lines = hint.text
+              .split("\n")
+              .map((line) => line.trim())
+              .filter(Boolean);
+            let stepNumber = 0;
+
+            return (
+              <li
+                key={hint.id}
                 className={
                   hint.isSolution
-                    ? "mb-x1 t2-bold text-fg-warning-contrast"
-                    : "mb-x1 t2-bold text-fg-informative"
+                    ? "zhp-hint-enter rounded-r3 bg-bg-warning-weak p-x3"
+                    : "zhp-hint-enter rounded-r3 bg-bg-layer-default p-x3"
                 }
               >
-                {hint.label}
-              </p>
-              <p className="t3-regular text-fg-neutral">{hint.text}</p>
-            </li>
-          ))}
+                <p
+                  className={
+                    hint.isSolution
+                      ? "mb-x1_5 t2-bold text-fg-warning-contrast"
+                      : "mb-x1_5 t2-bold text-fg-informative"
+                  }
+                >
+                  {hint.label}
+                </p>
+                {lines.length > 1 ? (
+                  <ol className="flex flex-col gap-x1_5">
+                    {lines.map((line, index) => {
+                      const isTip = line.startsWith("팁:");
+                      const body = isTip ? line.slice(2).trim() : line;
+                      if (!isTip) stepNumber += 1;
+
+                      return (
+                        <li key={index} className="flex items-start gap-x2">
+                          <span
+                            aria-hidden="true"
+                            className={
+                              isTip
+                                ? "mt-0.5 inline-flex shrink-0 items-center justify-center rounded-full bg-bg-brand-weak px-x1_5 py-0.5 t1-bold text-fg-brand-contrast"
+                                : hint.isSolution
+                                  ? "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-bg-layer-default t1-bold text-fg-warning-contrast"
+                                  : "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-bg-informative-weak t1-bold text-fg-informative-contrast"
+                            }
+                          >
+                            {isTip ? "팁" : stepNumber}
+                          </span>
+                          <span className="t3-regular text-fg-neutral">{body}</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                ) : (
+                  <p className="t3-regular text-fg-neutral">{hint.text}</p>
+                )}
+              </li>
+            );
+          })}
         </ol>
       )}
 

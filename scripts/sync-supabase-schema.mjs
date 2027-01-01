@@ -3,7 +3,11 @@ import path from "node:path";
 import { DEFAULT_OOT_CATALOG } from "../src/server/oot-catalog.ts";
 
 function sqlString(value) {
-  return `'${String(value).replace(/'/g, "''")}'`;
+  const str = String(value);
+  if (str.includes("\n")) {
+    return `E'${str.replace(/\\/g, "\\\\").replace(/'/g, "''").replace(/\n/g, "\\n")}'`;
+  }
+  return `'${str.replace(/'/g, "''")}'`;
 }
 
 function sqlJsonb(value) {
