@@ -75,9 +75,9 @@ test("백엔드 격리: 클라이언트 i18n 사전에는 카드·힌트 원본�
   assert.equal("hints" in clientMessages, false);
 });
 
-test("카탈로그 무결성: 32장 전체 카드·힌트·GameWith 링크·SQL 시드가 일치한다", () => {
+test("카탈로그 무결성: 33장 전체 카드·힌트·GameWith 링크·SQL 시드가 일치한다", () => {
   const cards = Object.values(DEFAULT_OOT_CATALOG.cards);
-  assert.equal(cards.length, 32);
+  assert.equal(cards.length, 33);
 
   const seenHintIds = new Set<string>();
   for (const card of cards) {
@@ -233,11 +233,19 @@ test("시대 잠금 검증: 성인기 진입 후 숲의 신전 전까지 어린�
   assert.equal(dampeEligibleIds.includes("lonlon-child"), false);
   assert.equal(dampeEligibleIds.includes("fairy-spin-attack"), false);
 
-  // 숲의 신전 클리어 후 시간 왕복(can-time-travel) 해금 → 놓친 소년기 카드가 다시 열림
+  // 숲의 신전 직후에는 시간의 신전(빛의 프렐류드)이 최우선 메인으로 열리며, 아직 소년기 카드는 잠금 상태
   const forest = applySelectNext(dampe, "forest-temple");
+  const forestView = buildAdventureView(forest);
+  assert.equal(forestView.nextChoices[0]?.id, "prelude-of-light");
   const afterForestIds = getEligibleNextCards(forest).map((c) => c.id);
-  assert.equal(afterForestIds.includes("kakariko-prep"), true);
-  assert.equal(afterForestIds.includes("lonlon-child"), true);
+  assert.equal(afterForestIds.includes("kakariko-prep"), false);
+  assert.equal(afterForestIds.includes("lonlon-child"), false);
+
+  // 시간의 신전에서 빛의 프렐류드 습득(can-time-travel) 후 놓친 소년기 카드가 다시 열림
+  const prelude = applySelectNext(forest, "prelude-of-light");
+  const afterPreludeIds = getEligibleNextCards(prelude).map((c) => c.id);
+  assert.equal(afterPreludeIds.includes("kakariko-prep"), true);
+  assert.equal(afterPreludeIds.includes("lonlon-child"), true);
 });
 
 test("비선형 역순 시나리오: 숲 → 물 → 화염 + 에포나 스킵 + 영혼 → 어둠 역순 완주", () => {
@@ -252,6 +260,7 @@ test("비선형 역순 시나리오: 숲 → 물 → 화염 + 에포나 스킵 +
     "temple-of-time",
     "dampe-hookshot",
     "forest-temple",
+    "prelude-of-light",
     // 화염의 신전보다 얼음 동굴 → 물의 신전을 먼저 공략! (에포나도 스킵)
     "ice-cavern",
     "water-temple",
@@ -310,7 +319,7 @@ test("슈퍼 헤비 유저 증명: Top 3만 눌러 어떤 선택 패턴을 타�
     for (const id of visited) everVisited.add(id);
   }
 
-  // 카탈로그의 32장 전체가 실제 Top 3 추천 흐름 안에서 100% 도달 가능함을 증명
+  // 카탈로그의 33장 전체가 실제 Top 3 추천 흐름 안에서 100% 도달 가능함을 증명
   const unreachable = Object.keys(DEFAULT_OOT_CATALOG.cards).filter((id) => !everVisited.has(id));
   assert.deepEqual(unreachable, [], `Top 3 흐름에서 도달 불가한 죽은 카드 존재: ${unreachable.join(", ")}`);
 });
@@ -481,6 +490,7 @@ test("증강 카드 셔플: 열린 후보가 3장 이하일 땐 비활성, 4장 
     "temple-of-time",
     "dampe-hookshot",
     "forest-temple",
+    "prelude-of-light",
     "goron-tunic-prep",
     "fire-temple",
     "ice-cavern",

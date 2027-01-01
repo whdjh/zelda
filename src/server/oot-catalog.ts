@@ -1126,7 +1126,7 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       steps: [
         "미로숲에서 미도에게 사리아의 노래(RAY RAY)를 들려주고 숲의 성역에서 시크에게 숲의 미뉴에트(LXY AYA)를 배워 후크샷으로 입장합니다.",
         "요정의 활을 얻은 뒤 4자매 유령(조엘·베스·에이미·메그)을 쓰러뜨리고, 뒤틀린 복도는 눈 표식에 활을 쏴 정상화·비틀기를 반복하며 보스 방의 열쇠를 챙깁니다.",
-        "보스 이차원악령 팬텀 가논을 쓰러뜨려 숲의 메달을 얻고, 시간의 신전에서 빛의 프렐류드(XAX AYX)와 소년↔성인 시간 왕복을 해금합니다.",
+        "보스 이차원악령 팬텀 가논을 쓰러뜨려 생명의 그릇과 숲의 메달을 얻습니다.",
       ],
       referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563391",
       hintTopics: [
@@ -1225,10 +1225,56 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       ],
       requiresFlags: ["adult-era", "hookshot", "sarias-song"],
       requiresAnyFlags: [],
-      grantsFlags: ["fairy-bow", "forest-medallion", "can-time-travel", "prelude-of-light"],
+      grantsFlags: ["fairy-bow", "forest-medallion"],
       priority: 92,
       boostWhenFlags: [],
       sortOrder: 100,
+    },
+
+    "prelude-of-light": {
+      id: "prelude-of-light",
+      category: "main",
+      era: "adult",
+      stepLabel: "메인 · 시간 워프",
+      title: "시간의 신전 · 빛의 프렐류드",
+      icon: ICONS.utility,
+      steps: [
+        "숲의 신전 클리어 후 코키리의 숲에서 나와 하이랄 평원 → 하이랄 성 시내로 이동합니다.",
+        "하이랄 성 시내 광장에서 오른쪽 길로 빠지면 바로 시간의 신전 입구가 나옵니다.",
+        "신전 안에서 시크를 만나 워프 악보 〈빛의 프렐류드〉(XAX AYX)를 배우면, 시간의 신전으로 즉시 워프하고 마스터 소드를 꽂아 소년↔성인 시대를 오갈 수 있습니다.",
+      ],
+      referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/587159",
+      hintTopics: [
+        {
+          id: "prelude-route",
+          label: "시간의 신전 가는 길",
+          question: "숲의 신전 이후 시간의 신전으로 가는 길과 시크 만나는 법을 모르겠어요.",
+          sortOrder: 10,
+          hints: [
+            {
+              id: "prelude-1",
+              level: 1,
+              text: "코키리의 숲을 빠져나가 하이랄 평원 북쪽의 하이랄 성 시내로 먼저 이동해 보세요.",
+            },
+            {
+              id: "prelude-2",
+              level: 2,
+              text: "하이랄 성 시내 광장에서 오른쪽 길로 빠지면 바로 시간의 신전 입구예요. 안쪽 제단까지 들어가면 시크가 나타납니다.",
+            },
+            {
+              id: "prelude-3",
+              level: 3,
+              text: "코키리의 숲 → 하이랄 평원 → 하이랄 성 시내 광장 오른쪽 길 → 시간의 신전 입구로 들어가 시크에게 〈빛의 프렐류드〉(XAX AYX)를 배우세요. 이후 언제든 시간의 신전으로 워프하고 마스터 소드로 소년기로 돌아갈 수 있습니다.",
+            },
+          ],
+        },
+      ],
+      requiresFlags: ["adult-era", "forest-medallion"],
+      requiresAnyFlags: [],
+      grantsFlags: ["can-time-travel", "prelude-of-light"],
+      priority: 91,
+      boostWhenFlags: [],
+      sortOrder: 105,
     },
 
     "fire-temple": {

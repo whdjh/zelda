@@ -129,7 +129,7 @@ create policy "zhp_allow_read_hints"
   to anon, authenticated
   using (true);
 
--- Switch 2 리메이크 《시간의 오카리나》 전체 시드 (32장 카드 / 195개 3단계 힌트)
+-- Switch 2 리메이크 《시간의 오카리나》 전체 시드 (33장 카드 / 198개 3단계 힌트)
 insert into public.zhp_cards (
   game_id,
   card_id,
@@ -500,15 +500,35 @@ insert into public.zhp_cards (
     '9단계 · 메달 2',
     '숲의 신전',
     '/assets/zelda/adventure-emblem.webp',
-    '["미로숲에서 미도에게 사리아의 노래(RAY RAY)를 들려주고 숲의 성역에서 시크에게 숲의 미뉴에트(LXY AYA)를 배워 후크샷으로 입장합니다.","요정의 활을 얻은 뒤 4자매 유령(조엘·베스·에이미·메그)을 쓰러뜨리고, 뒤틀린 복도는 눈 표식에 활을 쏴 정상화·비틀기를 반복하며 보스 방의 열쇠를 챙깁니다.","보스 이차원악령 팬텀 가논을 쓰러뜨려 숲의 메달을 얻고, 시간의 신전에서 빛의 프렐류드(XAX AYX)와 소년↔성인 시간 왕복을 해금합니다."]'::jsonb,
+    '["미로숲에서 미도에게 사리아의 노래(RAY RAY)를 들려주고 숲의 성역에서 시크에게 숲의 미뉴에트(LXY AYA)를 배워 후크샷으로 입장합니다.","요정의 활을 얻은 뒤 4자매 유령(조엘·베스·에이미·메그)을 쓰러뜨리고, 뒤틀린 복도는 눈 표식에 활을 쏴 정상화·비틀기를 반복하며 보스 방의 열쇠를 챙깁니다.","보스 이차원악령 팬텀 가논을 쓰러뜨려 생명의 그릇과 숲의 메달을 얻습니다."]'::jsonb,
     'https://gamewith.jp/zelda-tokino-ocarina/563391',
     '열쇠가 모자라거나 요정의 활을 얻고 방에서 나가는 길을 못 찾겠어요.',
     '["adult-era","hookshot","sarias-song"]'::jsonb,
     '[]'::jsonb,
-    '["fairy-bow","forest-medallion","can-time-travel","prelude-of-light"]'::jsonb,
+    '["fairy-bow","forest-medallion"]'::jsonb,
     92,
     '[]'::jsonb,
     100
+  ),
+  (
+    'oot',
+    'prelude-of-light',
+    false,
+    false,
+    'adult',
+    'main',
+    '메인 · 시간 워프',
+    '시간의 신전 · 빛의 프렐류드',
+    '/assets/zelda/ocarina.webp',
+    '["숲의 신전 클리어 후 코키리의 숲에서 나와 하이랄 평원 → 하이랄 성 시내로 이동합니다.","하이랄 성 시내 광장에서 오른쪽 길로 빠지면 바로 시간의 신전 입구가 나옵니다.","신전 안에서 시크를 만나 워프 악보 〈빛의 프렐류드〉(XAX AYX)를 배우면, 시간의 신전으로 즉시 워프하고 마스터 소드를 꽂아 소년↔성인 시대를 오갈 수 있습니다."]'::jsonb,
+    'https://gamewith.jp/zelda-tokino-ocarina/587159',
+    '숲의 신전 이후 시간의 신전으로 가는 길과 시크 만나는 법을 모르겠어요.',
+    '["adult-era","forest-medallion"]'::jsonb,
+    '[]'::jsonb,
+    '["can-time-travel","prelude-of-light"]'::jsonb,
+    91,
+    '[]'::jsonb,
+    105
   ),
   (
     'oot',
@@ -811,11 +831,11 @@ on conflict (game_id, card_id) do update set
 
 delete from public.zhp_cards
 where game_id = 'oot'
-  and card_id not in ('kokiri-gear', 'deku-tree', 'hyrule-castle', 'lost-woods-saria', 'kakariko-prep', 'lonlon-child', 'dodongo-cavern', 'fairy-dins-fire', 'fairy-spin-attack', 'goron-big-bomb-bag', 'zora-domain', 'jabu-jabu', 'skulltula-10-wallet', 'temple-of-time', 'dampe-hookshot', 'epona-adult', 'goron-tunic-prep', 'forest-temple', 'fire-temple', 'fairy-double-magic', 'ice-cavern', 'water-temple', 'biggoron-sword', 'bottom-of-well', 'shadow-temple', 'gerudo-fortress', 'spirit-temple', 'fairy-nayru', 'ganon-castle-trials', 'fairy-double-defense', 'ganon-final-boss', 'hyrule-ending');
+  and card_id not in ('kokiri-gear', 'deku-tree', 'hyrule-castle', 'lost-woods-saria', 'kakariko-prep', 'lonlon-child', 'dodongo-cavern', 'fairy-dins-fire', 'fairy-spin-attack', 'goron-big-bomb-bag', 'zora-domain', 'jabu-jabu', 'skulltula-10-wallet', 'temple-of-time', 'dampe-hookshot', 'epona-adult', 'goron-tunic-prep', 'forest-temple', 'prelude-of-light', 'fire-temple', 'fairy-double-magic', 'ice-cavern', 'water-temple', 'biggoron-sword', 'bottom-of-well', 'shadow-temple', 'gerudo-fortress', 'spirit-temple', 'fairy-nayru', 'ganon-castle-trials', 'fairy-double-defense', 'ganon-final-boss', 'hyrule-ending');
 
 delete from public.zhp_hints
 where game_id = 'oot'
-  and hint_id not in ('kokiri-gear-1', 'kokiri-gear-2', 'kokiri-gear-3', 'deku-tree-spider-1', 'deku-tree-spider-2', 'deku-tree-spider-3', 'deku-tree-1', 'deku-tree-2', 'deku-tree-3', 'deku-tree-b1-1', 'deku-tree-b1-2', 'deku-tree-b1-3', 'deku-tree-scrubs-1', 'deku-tree-scrubs-2', 'deku-tree-scrubs-3', 'deku-tree-gohma-1', 'deku-tree-gohma-2', 'deku-tree-gohma-3', 'hyrule-castle-1', 'hyrule-castle-2', 'hyrule-castle-3', 'hyrule-castle-guard-1', 'hyrule-castle-guard-2', 'hyrule-castle-guard-3', 'lost-woods-1', 'lost-woods-2', 'lost-woods-3', 'lost-woods-foe-1', 'lost-woods-foe-2', 'lost-woods-foe-3', 'kakariko-cucco-1', 'kakariko-cucco-2', 'kakariko-cucco-3', 'kakariko-prep-1', 'kakariko-prep-2', 'kakariko-prep-3', 'lonlon-child-1', 'lonlon-child-2', 'lonlon-child-3', 'dodongo-mid-1', 'dodongo-mid-2', 'dodongo-mid-3', 'dodongo-cube-1', 'dodongo-cube-2', 'dodongo-cube-3', 'dodongo-boss-1', 'dodongo-boss-2', 'dodongo-boss-3', 'fairy-din-1', 'fairy-din-2', 'fairy-din-3', 'fairy-spin-1', 'fairy-spin-2', 'fairy-spin-3', 'goron-bag-1', 'goron-bag-2', 'goron-bag-3', 'zora-div-1', 'zora-div-2', 'zora-div-3', 'zora-ruto-1', 'zora-ruto-2', 'zora-ruto-3', 'jabu-ruto-1', 'jabu-ruto-2', 'jabu-ruto-3', 'jabu-octo-1', 'jabu-octo-2', 'jabu-octo-3', 'jabu-boss-1', 'jabu-boss-2', 'jabu-boss-3', 'wallet-1', 'wallet-2', 'wallet-3', 'tot-1', 'tot-2', 'tot-3', 'dampe-1', 'dampe-2', 'dampe-3', 'epona-1', 'epona-2', 'epona-3', 'goron-tunic-1', 'goron-tunic-2', 'goron-tunic-3', 'forest-well-1', 'forest-well-2', 'forest-well-3', 'forest-twist-1', 'forest-twist-2', 'forest-twist-3', 'forest-poe-1', 'forest-poe-2', 'forest-poe-3', 'forest-boss-1', 'forest-boss-2', 'forest-boss-3', 'fire-maze-1', 'fire-maze-2', 'fire-maze-3', 'fire-hammer-1', 'fire-hammer-2', 'fire-hammer-3', 'fire-boss-1', 'fire-boss-2', 'fire-boss-3', 'fairy-magic-1', 'fairy-magic-2', 'fairy-magic-3', 'ice-block-1', 'ice-block-2', 'ice-block-3', 'ice-wolfos-1', 'ice-wolfos-2', 'ice-wolfos-3', 'water-lvl-1', 'water-lvl-2', 'water-lvl-3', 'water-dark-1', 'water-dark-2', 'water-dark-3', 'water-key-1', 'water-key-2', 'water-key-3', 'water-boss-1', 'water-boss-2', 'water-boss-3', 'biggoron-npc-1', 'biggoron-npc-2', 'biggoron-npc-3', 'biggoron-time-1', 'biggoron-time-2', 'biggoron-time-3', 'well-entry-1', 'well-entry-2', 'well-entry-3', 'well-dead-1', 'well-dead-2', 'well-dead-3', 'shadow-b1-1', 'shadow-b1-2', 'shadow-b1-3', 'shadow-b3-1', 'shadow-b3-2', 'shadow-b3-3', 'shadow-b4-1', 'shadow-b4-2', 'shadow-b4-3', 'shadow-boss-1', 'shadow-boss-2', 'shadow-boss-3', 'gerudo-1', 'gerudo-2', 'gerudo-3', 'gerudo-fight-1', 'gerudo-fight-2', 'gerudo-fight-3', 'spirit-desert-1', 'spirit-desert-2', 'spirit-desert-3', 'spirit-puz-1', 'spirit-puz-2', 'spirit-puz-3', 'spirit-boss-1', 'spirit-boss-2', 'spirit-boss-3', 'fairy-nayru-1', 'fairy-nayru-2', 'fairy-nayru-3', 'ganon-ord-1', 'ganon-ord-2', 'ganon-ord-3', 'ganon-fws-1', 'ganon-fws-2', 'ganon-fws-3', 'ganon-fls-1', 'ganon-fls-2', 'ganon-fls-3', 'fairy-def-1', 'fairy-def-2', 'fairy-def-3', 'ganon-prep-1', 'ganon-prep-2', 'ganon-prep-3', 'ganon-dorf-1', 'ganon-dorf-2', 'ganon-dorf-3', 'ganon-esc-1', 'ganon-esc-2', 'ganon-esc-3', 'ganon-beast-1', 'ganon-beast-2', 'ganon-beast-3');
+  and hint_id not in ('kokiri-gear-1', 'kokiri-gear-2', 'kokiri-gear-3', 'deku-tree-spider-1', 'deku-tree-spider-2', 'deku-tree-spider-3', 'deku-tree-1', 'deku-tree-2', 'deku-tree-3', 'deku-tree-b1-1', 'deku-tree-b1-2', 'deku-tree-b1-3', 'deku-tree-scrubs-1', 'deku-tree-scrubs-2', 'deku-tree-scrubs-3', 'deku-tree-gohma-1', 'deku-tree-gohma-2', 'deku-tree-gohma-3', 'hyrule-castle-1', 'hyrule-castle-2', 'hyrule-castle-3', 'hyrule-castle-guard-1', 'hyrule-castle-guard-2', 'hyrule-castle-guard-3', 'lost-woods-1', 'lost-woods-2', 'lost-woods-3', 'lost-woods-foe-1', 'lost-woods-foe-2', 'lost-woods-foe-3', 'kakariko-cucco-1', 'kakariko-cucco-2', 'kakariko-cucco-3', 'kakariko-prep-1', 'kakariko-prep-2', 'kakariko-prep-3', 'lonlon-child-1', 'lonlon-child-2', 'lonlon-child-3', 'dodongo-mid-1', 'dodongo-mid-2', 'dodongo-mid-3', 'dodongo-cube-1', 'dodongo-cube-2', 'dodongo-cube-3', 'dodongo-boss-1', 'dodongo-boss-2', 'dodongo-boss-3', 'fairy-din-1', 'fairy-din-2', 'fairy-din-3', 'fairy-spin-1', 'fairy-spin-2', 'fairy-spin-3', 'goron-bag-1', 'goron-bag-2', 'goron-bag-3', 'zora-div-1', 'zora-div-2', 'zora-div-3', 'zora-ruto-1', 'zora-ruto-2', 'zora-ruto-3', 'jabu-ruto-1', 'jabu-ruto-2', 'jabu-ruto-3', 'jabu-octo-1', 'jabu-octo-2', 'jabu-octo-3', 'jabu-boss-1', 'jabu-boss-2', 'jabu-boss-3', 'wallet-1', 'wallet-2', 'wallet-3', 'tot-1', 'tot-2', 'tot-3', 'dampe-1', 'dampe-2', 'dampe-3', 'epona-1', 'epona-2', 'epona-3', 'goron-tunic-1', 'goron-tunic-2', 'goron-tunic-3', 'forest-well-1', 'forest-well-2', 'forest-well-3', 'forest-twist-1', 'forest-twist-2', 'forest-twist-3', 'forest-poe-1', 'forest-poe-2', 'forest-poe-3', 'forest-boss-1', 'forest-boss-2', 'forest-boss-3', 'prelude-1', 'prelude-2', 'prelude-3', 'fire-maze-1', 'fire-maze-2', 'fire-maze-3', 'fire-hammer-1', 'fire-hammer-2', 'fire-hammer-3', 'fire-boss-1', 'fire-boss-2', 'fire-boss-3', 'fairy-magic-1', 'fairy-magic-2', 'fairy-magic-3', 'ice-block-1', 'ice-block-2', 'ice-block-3', 'ice-wolfos-1', 'ice-wolfos-2', 'ice-wolfos-3', 'water-lvl-1', 'water-lvl-2', 'water-lvl-3', 'water-dark-1', 'water-dark-2', 'water-dark-3', 'water-key-1', 'water-key-2', 'water-key-3', 'water-boss-1', 'water-boss-2', 'water-boss-3', 'biggoron-npc-1', 'biggoron-npc-2', 'biggoron-npc-3', 'biggoron-time-1', 'biggoron-time-2', 'biggoron-time-3', 'well-entry-1', 'well-entry-2', 'well-entry-3', 'well-dead-1', 'well-dead-2', 'well-dead-3', 'shadow-b1-1', 'shadow-b1-2', 'shadow-b1-3', 'shadow-b3-1', 'shadow-b3-2', 'shadow-b3-3', 'shadow-b4-1', 'shadow-b4-2', 'shadow-b4-3', 'shadow-boss-1', 'shadow-boss-2', 'shadow-boss-3', 'gerudo-1', 'gerudo-2', 'gerudo-3', 'gerudo-fight-1', 'gerudo-fight-2', 'gerudo-fight-3', 'spirit-desert-1', 'spirit-desert-2', 'spirit-desert-3', 'spirit-puz-1', 'spirit-puz-2', 'spirit-puz-3', 'spirit-boss-1', 'spirit-boss-2', 'spirit-boss-3', 'fairy-nayru-1', 'fairy-nayru-2', 'fairy-nayru-3', 'ganon-ord-1', 'ganon-ord-2', 'ganon-ord-3', 'ganon-fws-1', 'ganon-fws-2', 'ganon-fws-3', 'ganon-fls-1', 'ganon-fls-2', 'ganon-fls-3', 'fairy-def-1', 'fairy-def-2', 'fairy-def-3', 'ganon-prep-1', 'ganon-prep-2', 'ganon-prep-3', 'ganon-dorf-1', 'ganon-dorf-2', 'ganon-dorf-3', 'ganon-esc-1', 'ganon-esc-2', 'ganon-esc-3', 'ganon-beast-1', 'ganon-beast-2', 'ganon-beast-3');
 
 insert into public.zhp_hints (
   game_id,
@@ -927,6 +947,9 @@ insert into public.zhp_hints (
   ('oot', 'forest-boss-1', 'forest-temple', 'boss-phantom-ganon', '보스 팬텀 가논', '팬텀 가논 액자 구분법과 2페이즈 구슬 받아치기, 찌르기 대처법을 모르겠어요.', 40, 1, '1페이즈는 그림 두 개에서 나오는 진짜와 가짜의 색감이 달라요. 2페이즈 에너지 구슬은 링크 코앞에 왔을 때 ZR로 받아치고, 돌진 찌르기는 맞으면 하트 3칸이 날아가니 무조건 피하세요.'),
   ('oot', 'forest-boss-2', 'forest-temple', 'boss-phantom-ganon', '보스 팬텀 가논', '팬텀 가논 액자 구분법과 2페이즈 구슬 받아치기, 찌르기 대처법을 모르겠어요.', 40, 2, '1페이즈는 어둡고 선명하게 튀어나오는 진짜에게 화살을 쏘세요. 2페이즈는 ZL 주목 + 거리 유지 후 구슬이 코앞일 때 ZR로 랠리하고, 찌를 때는 옆 구르기/백덤블링(A)으로 피하세요.'),
   ('oot', 'forest-boss-3', 'forest-temple', 'boss-phantom-ganon', '보스 팬텀 가논', '팬텀 가논 액자 구분법과 2페이즈 구슬 받아치기, 찌르기 대처법을 모르겠어요.', 40, 3, '1페이즈에서 선명한 진짜가 나올 때 활 사격 → 2페이즈는 거리를 벌리고 구슬이 코앞에 올 때 ZR을 딱 한 번 눌러 반사(빨라지면 ''챙!'' 소리 리듬) → 창으로 찌르는 패턴(하트 3칸 데미지)은 옆 구르기(방향키+A)나 백덤블링(뒤+A)으로 회피 → 구슬에 맞고 기절해 떨어지면 달려가 ZR로 연타하세요.'),
+  ('oot', 'prelude-1', 'prelude-of-light', 'prelude-route', '시간의 신전 가는 길', '숲의 신전 이후 시간의 신전으로 가는 길과 시크 만나는 법을 모르겠어요.', 10, 1, '코키리의 숲을 빠져나가 하이랄 평원 북쪽의 하이랄 성 시내로 먼저 이동해 보세요.'),
+  ('oot', 'prelude-2', 'prelude-of-light', 'prelude-route', '시간의 신전 가는 길', '숲의 신전 이후 시간의 신전으로 가는 길과 시크 만나는 법을 모르겠어요.', 10, 2, '하이랄 성 시내 광장에서 오른쪽 길로 빠지면 바로 시간의 신전 입구예요. 안쪽 제단까지 들어가면 시크가 나타납니다.'),
+  ('oot', 'prelude-3', 'prelude-of-light', 'prelude-route', '시간의 신전 가는 길', '숲의 신전 이후 시간의 신전으로 가는 길과 시크 만나는 법을 모르겠어요.', 10, 3, '코키리의 숲 → 하이랄 평원 → 하이랄 성 시내 광장 오른쪽 길 → 시간의 신전 입구로 들어가 시크에게 〈빛의 프렐류드〉(XAX AYX)를 배우세요. 이후 언제든 시간의 신전으로 워프하고 마스터 소드로 소년기로 돌아갈 수 있습니다.'),
   ('oot', 'fire-maze-1', 'fire-temple', 'fire-2f-3f-maze', '2층 수정·3~4층 미로', '2층 불길 계단이나 3·4층 불벽·미로에서 길이 막혔어요.', 10, 1, '파랑/분홍 수정 스위치는 불길 위치를 전환해요. 3층 미로는 바닥이 아니라 벽 위 지붕에도 길이 있고, 4층은 폭탄꽃을 연속으로 써 보세요.'),
   ('oot', 'fire-maze-2', 'fire-temple', 'fire-2f-3f-maze', '2층 수정·3~4층 미로', '2층 불길 계단이나 3·4층 불벽·미로에서 길이 막혔어요.', 10, 2, '2층은 수정 타격 → 돌 큐브를 불길 자리에 배치 → 올라가서 활로 수정을 다시 쏘아 불길을 치우세요. 3층 불벽은 작은 큐브를 발판에 올리면 전부 꺼집니다.'),
   ('oot', 'fire-maze-3', 'fire-temple', 'fire-2f-3f-maze', '2층 수정·3~4층 미로', '2층 불길 계단이나 3·4층 불벽·미로에서 길이 막혔어요.', 10, 3, '3층 미로 끝 큐브를 밀어 벽 위로 올라가면 중앙 지붕 금 간 바위를 폭탄으로 깨 6번 고론족에게 내려갈 수 있어요. 4층 불벽은 파란 수정에 폭탄꽃을 2개 연달아 던지고 두 번째가 터지기 전에 그물로 뛰어드세요.'),

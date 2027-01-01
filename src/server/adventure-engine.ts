@@ -114,7 +114,7 @@ export function isEraAccessible(
 ): boolean {
   if (!era || era === "any") return true;
   if (era === "adult") return unlockedFlags.has("adult-era");
-  // 소년기 전용 카드는 성인기 진입 후 숲의 신전(can-time-travel) 전까지 일시 잠금
+  // 소년기 전용 카드는 성인기 진입 후 시간의 신전 빛의 프렐류드(can-time-travel) 전까지 일시 잠금
   return !unlockedFlags.has("adult-era") || unlockedFlags.has("can-time-travel");
 }
 
