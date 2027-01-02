@@ -667,7 +667,7 @@ insert into public.zhp_cards (
     '[]'::jsonb,
     '["hover-boots","shadow-medallion"]'::jsonb,
     88,
-    '[]'::jsonb,
+    '["lens-of-truth"]'::jsonb,
     150
   ),
   (
@@ -687,7 +687,7 @@ insert into public.zhp_cards (
     '[["epona","longshot"]]'::jsonb,
     '["gerudo-pass"]'::jsonb,
     84,
-    '["water-medallion"]'::jsonb,
+    '["shadow-medallion"]'::jsonb,
     160
   ),
   (

@@ -1976,7 +1976,7 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       requiresAnyFlags: [],
       grantsFlags: ["hover-boots", "shadow-medallion"],
       priority: 88,
-      boostWhenFlags: [],
+      boostWhenFlags: ["lens-of-truth"],
       sortOrder: 150,
     },
 
@@ -2045,7 +2045,7 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       requiresAnyFlags: [["epona", "longshot"]],
       grantsFlags: ["gerudo-pass"],
       priority: 84,
-      boostWhenFlags: ["water-medallion"],
+      boostWhenFlags: ["shadow-medallion"],
       sortOrder: 160,
     },
 
