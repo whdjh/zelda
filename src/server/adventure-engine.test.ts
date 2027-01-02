@@ -21,6 +21,8 @@ const VALID_ICONS = new Set([
   "/assets/zelda/fairy-bottle.webp",
   "/assets/zelda/ocarina.webp",
   "/assets/zelda/hint-fairy.webp",
+  "/assets/zelda/gerudo-bow.webp",
+  "/assets/zelda/biggoron-sword.webp",
 ]);
 
 function followPath(cardIds: readonly string[], catalog: AdventureCatalog = DEFAULT_OOT_CATALOG): AdventureState {

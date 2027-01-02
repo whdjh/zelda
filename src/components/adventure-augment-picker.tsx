@@ -129,7 +129,7 @@ export function AdventureAugmentPicker({
               aria-busy={isPicking}
               disabled={isMutating}
               onClick={() => onPickCard(choice.id)}
-              className={`group flex h-full w-full flex-col p-[7px] text-left transition-transform duration-150 ease-out active:scale-[0.985] sm:min-h-[340px] sm:text-center ${
+              className={`group flex h-full w-full flex-col p-[7px] text-left transition-transform duration-150 ease-out active:scale-[0.985] sm:min-h-[364px] sm:text-center ${
                 isRecommended
                   ? `zhp-recommended-inner ${
                       isPicking
@@ -213,7 +213,7 @@ export function AdventureAugmentPicker({
                   </div>
 
                   <p className="t4-bold text-fg-neutral">{choice.title}</p>
-                  <p className="mt-x1 line-clamp-2 t2-regular text-fg-neutral-muted sm:line-clamp-3">
+                  <p className="mt-x1 line-clamp-3 t2-regular text-fg-neutral-muted sm:line-clamp-4">
                     {choice.description}
                   </p>
                 </div>

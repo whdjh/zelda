@@ -45,8 +45,8 @@ export const ko = {
     endingComplete: "엔딩 완주! 하이랄에 평화가 찾아왔습니다.",
     eraChild: "소년기",
     eraAdult: "성인기",
-    stonesLabel: "정령석",
-    medallionsLabel: "메달",
+    stonesLabel: "보유 정령석",
+    medallionsLabel: "보유 메달",
     categoryLabels: {
       main: "메인 직행",
       safety: "안전·보스 준비",

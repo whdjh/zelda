@@ -24,7 +24,7 @@
 ## 아키텍처 & 기술 스택
 
 - **프레임워크**: Next.js 16 (App Router) · React 19 · TypeScript (Node 24)
-- **디자인 시스템**: 당근 SEED Design (`@seed-design/react`, `light-only`) + 시간의 오카리나 컬러 토큰 오버라이드([`src/app/globals.css`](src/app/globals.css)) + 160×160 WebP 아이콘 5종([`public/assets/zelda/`](public/assets/zelda/))
+- **디자인 시스템**: 당근 SEED Design (`@seed-design/react`, `light-only`) + 시간의 오카리나 컬러 토큰 오버라이드([`src/app/globals.css`](src/app/globals.css)) + 160×160 WebP 아이콘 7종([`public/assets/zelda/`](public/assets/zelda/))
   - Primary `#16794F` (코키리 에메랄드) · Warning `#9E700D` (트라이포스 골드) · Informative `#245EC7` (오카리나 블루) · Surface `#F7F5EE` (하이랄 파치먼트)
 - **비선형 추천 엔진** ([`src/server/adventure-engine.ts`](src/server/adventure-engine.ts)):
   - 소년기·성인기 시대 잠금(`era`), 복합 선행 조건(`requiresFlags` / `requiresAnyFlags`), 막힌 메인 경로의 누락 장비를 자동 역추적해 우선 추천하는 **목표 인식 구제 부스트**

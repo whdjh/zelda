@@ -44,6 +44,8 @@ const ICONS = {
   combat: "/assets/zelda/sword-shield.webp",
   safety: "/assets/zelda/fairy-bottle.webp",
   utility: "/assets/zelda/ocarina.webp",
+  gerudo: "/assets/zelda/gerudo-bow.webp",
+  biggoron: "/assets/zelda/biggoron-sword.webp",
 } as const;
 
 // Switch 2 리메이크 《시간의 오카리나》 전체 카탈로그 (라이트 유저 무스트레스 완주 · 보스 완화 중심)
@@ -1120,7 +1122,7 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       id: "forest-temple",
       category: "main",
       era: "adult",
-      stepLabel: "9단계 · 메달 2",
+      stepLabel: "9단계 · 숲의 메달",
       title: "숲의 신전",
       icon: ICONS.emblem,
       steps: [
@@ -1281,7 +1283,7 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       id: "fire-temple",
       category: "main",
       era: "adult",
-      stepLabel: "10단계 · 메달 3",
+      stepLabel: "10단계 · 화염의 메달",
       title: "화염의 신전",
       icon: ICONS.combat,
       steps: [
@@ -1534,7 +1536,7 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       id: "water-temple",
       category: "main",
       era: "adult",
-      stepLabel: "12단계 · 메달 4",
+      stepLabel: "12단계 · 물의 메달",
       title: "물의 신전",
       icon: ICONS.emblem,
       steps: [
@@ -1697,11 +1699,11 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       era: "adult",
       stepLabel: "보스 딜 2배 · 선택",
       title: "최강 양손검 · 빅고론도",
-      icon: ICONS.combat,
+      icon: ICONS.biggoron,
       steps: [
-        "마스터 소드의 2배 화력으로 후반 보스와 최종전 1페이즈 난이도를 확 낮춰 줍니다. (절대 고론 시티의 200R 거인도를 사지 마세요!)",
-        "카카리코 꼬꼬걸(포켓 달걀→타론 기상→꼬이) → 미로숲 목수의 아들(버섯 4분) → 카카리코 할머니 → 미로숲(톱) → 겔드 협곡 보스(부러진 고론도) → 정상 빅고론(처방전) 순으로 교환합니다.",
-        "킹 조라(눈알 개구리 2분 30초) → 호수 연구소 박사(특제 안약 3분 30초) → 빅고론에게 배달 후 3일(태양의 노래 ARX-ARX) 기다리면 완성! (배달 중 워프 노래 사용 금지)",
+        "마스터 소드의 2배 화력으로 후반 보스전 난이도를 크게 낮춰 줍니다. (절대 고론 시티 200R 거인도를 사지 마세요!)",
+        "카카리코 꼬꼬걸(포켓 달걀 → 타론 기상 → 꼬꼬이) → 미로숲 목수의 아들(괴짜 버섯, 4분) → 카카리코 할머니(마법약 가게 안쪽 문으로 뒤돌아가 대화, 수상한 약) → 미로숲(밀렵꾼의 톱) → 겔드 협곡 보스(부러진 고론도) → 데스마운틴 정상 빅고론(처방전) 순으로 교환합니다.",
+        "파란 불꽃으로 얼음을 녹인 킹 조라(눈알 개구리, 2분 30초) → 호수 연구소 박사(특제 안약, 3분 30초) → 빅고론에게 배달 후 3일(태양의 노래 ARX-ARX) 기다리면 완성! (배달 중 워프 노래 금지·에포나 권장, 수령 직후 저장해 두면 실수 시 바로 재도전 가능)",
       ],
       referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563323",
       hintTopics: [
@@ -1859,7 +1861,7 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       id: "shadow-temple",
       category: "main",
       era: "adult",
-      stepLabel: "14단계 · 메달 5",
+      stepLabel: "14단계 · 어둠의 메달",
       title: "어둠의 신전",
       icon: ICONS.combat,
       steps: [
@@ -1986,9 +1988,9 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       era: "adult",
       stepLabel: "15단계 · 사막 개방",
       title: "겔드 협곡 · 겔드 요새 잠입",
-      icon: ICONS.combat,
+      icon: ICONS.gerudo,
       steps: [
-        "하이랄 평원 서쪽 겔드 협곡의 끊어진 다리를 에포나 점프(또는 천막 위 롱샷)로 넘어 겔드 요새로 들어갑니다.",
+        "겔드 협곡의 끊어진 다리를 에포나 점프(또는 천막 위 롱샷)로 넘어 겔드 요새에 잠입합니다.",
         "요새 경비병은 후크샷·롱샷(또는 활)으로 기절시키며 지나가고, 감옥에 갇힌 목수 4명과 겔드의 도적 4회를 차례로 돌파합니다.",
         "목수 4명을 모두 구출하면 겔드 허가증을 받아 요새를 자유롭게 다니고 환영의 사막 관문을 열 수 있습니다.",
       ],
@@ -2053,7 +2055,7 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       id: "spirit-temple",
       category: "main",
       era: "any",
-      stepLabel: "16단계 · 메달 6",
+      stepLabel: "16단계 · 영혼의 메달",
       title: "환영의 사막 · 영혼의 신전",
       icon: ICONS.emblem,
       steps: [
