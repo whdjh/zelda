@@ -793,6 +793,75 @@ export const DEFAULT_OOT_CATALOG: AdventureCatalog = {
       sortOrder: 60,
     },
 
+    "scarecrow-song": {
+      id: "scarecrow-song",
+      category: "utility",
+      era: "any",
+      stepLabel: "이동 편의 · 선택",
+      title: "하일리아호 · 허수아비의 노래",
+      icon: ICONS.utility,
+      steps: [
+        "소년 링크로 하일리아호 연구소 앞 보눌(허수아비)에게 오카리나(방향키 왼쪽)를 꺼내 AXAX-AXAX를 들려줍니다.",
+        "성인 링크가 된 뒤 하일리아호 보눌에게 다시 오카리나를 꺼내 똑같이 AXAX-AXAX를 입력하면 악보가 등록됩니다.",
+        "이미 성인기라면 빛의 프렐류드(XAX-AYX · 시간의 신전)와 물의 세레나데(LRA-AY · 하일리아호) 워프로 소년↔성인을 오가며 1분 만에 등록할 수 있습니다.",
+      ],
+      referenceUrl: "https://gamewith.jp/zelda-tokino-ocarina/563310",
+      hintTopics: [
+        {
+          id: "scarecrow-register",
+          label: "보눌 등록 순서",
+          question: "보눌 위치와 소년·성인 2회 등록 방법이 헷갈려요.",
+          sortOrder: 10,
+          hints: [
+            {
+              id: "scarecrow-reg-1",
+              level: 1,
+              text: "보눌은 하일리아호 물가(호수 연구소 주변)에 서 있는 허수아비예요. 소년기 때 한 번, 성인기 때 한 번 같은 8음을 들려줘야 등록됩니다.",
+            },
+            {
+              id: "scarecrow-reg-2",
+              level: 2,
+              text: "같은 음 8연타나 기존 노래와 겹치면 등록이 안 되므로, 외우기 쉬운 AXAX-AXAX(4-4 묶음)를 추천해요.\n소년기에 놓쳤더라도 빛의 프렐류드(XAX-AYX)와 물의 세레나데(LRA-AY)가 있으면 금방 다녀올 수 있어요.",
+            },
+            {
+              id: "scarecrow-reg-3",
+              level: 3,
+              text: "소년 링크로 하일리아호 보눌(호수 연구소 옆)에게 오카리나(방향키 왼쪽) 제시 → AXAX-AXAX 입력\n성인 링크로 전환(빛의 프렐류드 XAX-AYX → 마스터 소드) 후 하일리아호 이동(물의 세레나데 LRA-AY)\n성인 링크로 보눌에게 다시 오카리나 제시 → AXAX-AXAX 입력해 악보 등록 완료\n팁: 이미 성인기에서 시작했다면 빛의 프렐류드(XAX-AYX)로 소년 복귀 → 물의 세레나데(LRA-AY)로 호수 워프해 소년기 등록부터 진행하세요",
+            },
+          ],
+        },
+        {
+          id: "scarecrow-usage",
+          label: "피에르 소환 활용",
+          question: "허수아비의 노래를 등록했는데 언제 어떻게 쓰나요?",
+          sortOrder: 20,
+          hints: [
+            {
+              id: "scarecrow-use-1",
+              level: 1,
+              text: "후크샷·롱샷을 얻은 뒤, 던전이나 필드에서 나비가 초록색으로 빛나며 특정 공중 위치로 날아가는 곳을 눈여겨보세요.",
+            },
+            {
+              id: "scarecrow-use-2",
+              level: 2,
+              text: "나비가 초록색으로 반응하는 자리에서 허수아비의 노래(AXAX-AXAX)를 연주하면 허수아비 피에르가 나타납니다.\n피에르를 과녁 삼아 후크샷·롱샷으로 올라가면 지름길이나 숨겨진 보상을 챙길 수 있어요.",
+            },
+            {
+              id: "scarecrow-use-3",
+              level: 3,
+              text: "나비가 초록색으로 날아가 멈추는 위치 확인 (주로 높은 절벽·던전 상층)\n그 자리에서 오카리나(방향키 왼쪽)로 AXAX-AXAX 연주 → 허수아비 피에르 소환\n소환된 피에르에게 후크샷·롱샷을 걸어 이동\n팁: 메인 스토리 완주 자체는 피에르 없이도 가능하지만, 등록해 두면 물의 신전·필드 이동이 훨씬 편해집니다",
+            },
+          ],
+        },
+      ],
+      requiresFlags: ["silver-scale"],
+      requiresAnyFlags: [],
+      grantsFlags: ["scarecrow-song"],
+      priority: 72,
+      boostWhenFlags: ["serenade-of-water"],
+      sortOrder: 62,
+    },
+
     "jabu-jabu": {
       id: "jabu-jabu",
       category: "main",

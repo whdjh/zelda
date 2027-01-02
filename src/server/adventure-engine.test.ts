@@ -77,9 +77,9 @@ test("백엔드 격리: 클라이언트 i18n 사전에는 카드·힌트 원본�
   assert.equal("hints" in clientMessages, false);
 });
 
-test("카탈로그 무결성: 33장 전체 카드·힌트·GameWith 링크·SQL 시드가 일치한다", () => {
+test("카탈로그 무결성: 34장 전체 카드·힌트·GameWith 링크·SQL 시드가 일치한다", () => {
   const cards = Object.values(DEFAULT_OOT_CATALOG.cards);
-  assert.equal(cards.length, 33);
+  assert.equal(cards.length, 34);
 
   const seenHintIds = new Set<string>();
   for (const card of cards) {

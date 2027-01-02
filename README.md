@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 실시간 지도 · 100% 수집품 추적 | 제공 | **제외** (후반 대요정용 황금 스탈튤라 10마리 지갑만 최소 안내) |
 | 다음 행선지 의사결정 | 미제공 | **핵심** (비선형 플래그 역추적 Top 3 추천) |
-| 스포일러 없는 퍼즐·보스 힌트 | 미제공 | **핵심** (71개 주제 · 213개 3단계 힌트) |
+| 스포일러 없는 퍼즐·보스 힌트 | 미제공 | **핵심** (73개 주제 · 219개 3단계 힌트) |
 
 4. **단일 참고 사이트 통일**: 상세 원문 공략이 더 필요할 때만 카드·힌트 하단에서 **GameWith** 개별 페이지 링크를 엽니다.
 5. **개인정보 없는 자유 아이디 동기화**: 이메일·비밀번호·JWT 없이 별명(2~24자) 하나만 입력해 `localStorage`로 유지하고, 진행 기록은 공유 Supabase(`zhp_` 접두사 테이블)에 동기화합니다.
@@ -30,7 +30,7 @@
   - 소년기·성인기 시대 잠금(`era`), 복합 선행 조건(`requiresFlags` / `requiresAnyFlags`), 막힌 메인 경로의 누락 장비를 자동 역추적해 우선 추천하는 **목표 인식 구제 부스트**
   - [`src/server/adventure-engine.test.ts`](src/server/adventure-engine.test.ts)에서 역순 신전 진행 및 300회 무작위·적대적 시뮬레이션 100% 엔딩 도달 자동 검증
 - **단일 카탈로그 & DB 동기화**:
-  - Switch 2 한국어판 기준 33장 카드·213개 힌트 원본을 [`src/server/oot-catalog.ts`](src/server/oot-catalog.ts)에서 관리하며, `npm run sync:schema`로 [`supabase/schema.sql`](supabase/schema.sql)(`zhp_adventures`, `zhp_cards`, `zhp_hints`)을 자동 생성합니다. (환경변수 미설정 시 서버 폴백 카탈로그로 동작)
+  - Switch 2 한국어판 기준 34장 카드·219개 힌트 원본을 [`src/server/oot-catalog.ts`](src/server/oot-catalog.ts)에서 관리하며, `npm run sync:schema`로 [`supabase/schema.sql`](supabase/schema.sql)(`zhp_adventures`, `zhp_cards`, `zhp_hints`)을 자동 생성합니다. (환경변수 미설정 시 서버 폴백 카탈로그로 동작)
   - Switch 2 리메이크 변경점·플래그 의존성·GameWith URL 대조표는 [`docs/switch2-master-map.md`](docs/switch2-master-map.md)에 정리되어 있습니다.
 
 ---

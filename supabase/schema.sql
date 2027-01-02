@@ -129,7 +129,7 @@ create policy "zhp_allow_read_hints"
   to anon, authenticated
   using (true);
 
--- Switch 2 리메이크 《시간의 오카리나》 전체 시드 (33장 카드 / 213개 3단계 힌트)
+-- Switch 2 리메이크 《시간의 오카리나》 전체 시드 (34장 카드 / 219개 3단계 힌트)
 insert into public.zhp_cards (
   game_id,
   card_id,
@@ -369,6 +369,26 @@ insert into public.zhp_cards (
     88,
     '[]'::jsonb,
     60
+  ),
+  (
+    'oot',
+    'scarecrow-song',
+    false,
+    false,
+    'any',
+    'utility',
+    '이동 편의 · 선택',
+    '하일리아호 · 허수아비의 노래',
+    '/assets/zelda/ocarina.webp',
+    '["소년 링크로 하일리아호 연구소 앞 보눌(허수아비)에게 오카리나(방향키 왼쪽)를 꺼내 AXAX-AXAX를 들려줍니다.","성인 링크가 된 뒤 하일리아호 보눌에게 다시 오카리나를 꺼내 똑같이 AXAX-AXAX를 입력하면 악보가 등록됩니다.","이미 성인기라면 빛의 프렐류드(XAX-AYX · 시간의 신전)와 물의 세레나데(LRA-AY · 하일리아호) 워프로 소년↔성인을 오가며 1분 만에 등록할 수 있습니다."]'::jsonb,
+    'https://gamewith.jp/zelda-tokino-ocarina/563310',
+    '보눌 위치와 소년·성인 2회 등록 방법이 헷갈려요.',
+    '["silver-scale"]'::jsonb,
+    '[]'::jsonb,
+    '["scarecrow-song"]'::jsonb,
+    72,
+    '["serenade-of-water"]'::jsonb,
+    62
   ),
   (
     'oot',
@@ -831,11 +851,11 @@ on conflict (game_id, card_id) do update set
 
 delete from public.zhp_cards
 where game_id = 'oot'
-  and card_id not in ('kokiri-gear', 'deku-tree', 'hyrule-castle', 'lost-woods-saria', 'kakariko-prep', 'lonlon-child', 'dodongo-cavern', 'fairy-dins-fire', 'fairy-spin-attack', 'goron-big-bomb-bag', 'zora-domain', 'jabu-jabu', 'skulltula-10-wallet', 'temple-of-time', 'dampe-hookshot', 'epona-adult', 'goron-tunic-prep', 'forest-temple', 'prelude-of-light', 'fire-temple', 'fairy-double-magic', 'ice-cavern', 'water-temple', 'biggoron-sword', 'bottom-of-well', 'shadow-temple', 'gerudo-fortress', 'spirit-temple', 'fairy-nayru', 'ganon-castle-trials', 'fairy-double-defense', 'ganon-final-boss', 'hyrule-ending');
+  and card_id not in ('kokiri-gear', 'deku-tree', 'hyrule-castle', 'lost-woods-saria', 'kakariko-prep', 'lonlon-child', 'dodongo-cavern', 'fairy-dins-fire', 'fairy-spin-attack', 'goron-big-bomb-bag', 'zora-domain', 'scarecrow-song', 'jabu-jabu', 'skulltula-10-wallet', 'temple-of-time', 'dampe-hookshot', 'epona-adult', 'goron-tunic-prep', 'forest-temple', 'prelude-of-light', 'fire-temple', 'fairy-double-magic', 'ice-cavern', 'water-temple', 'biggoron-sword', 'bottom-of-well', 'shadow-temple', 'gerudo-fortress', 'spirit-temple', 'fairy-nayru', 'ganon-castle-trials', 'fairy-double-defense', 'ganon-final-boss', 'hyrule-ending');
 
 delete from public.zhp_hints
 where game_id = 'oot'
-  and hint_id not in ('kokiri-gear-1', 'kokiri-gear-2', 'kokiri-gear-3', 'deku-tree-spider-1', 'deku-tree-spider-2', 'deku-tree-spider-3', 'deku-tree-1', 'deku-tree-2', 'deku-tree-3', 'deku-tree-b1-1', 'deku-tree-b1-2', 'deku-tree-b1-3', 'deku-tree-scrubs-1', 'deku-tree-scrubs-2', 'deku-tree-scrubs-3', 'deku-tree-gohma-1', 'deku-tree-gohma-2', 'deku-tree-gohma-3', 'hyrule-castle-1', 'hyrule-castle-2', 'hyrule-castle-3', 'hyrule-castle-guard-1', 'hyrule-castle-guard-2', 'hyrule-castle-guard-3', 'lost-woods-1', 'lost-woods-2', 'lost-woods-3', 'lost-woods-foe-1', 'lost-woods-foe-2', 'lost-woods-foe-3', 'kakariko-cucco-1', 'kakariko-cucco-2', 'kakariko-cucco-3', 'kakariko-prep-1', 'kakariko-prep-2', 'kakariko-prep-3', 'lonlon-child-1', 'lonlon-child-2', 'lonlon-child-3', 'dodongo-mid-1', 'dodongo-mid-2', 'dodongo-mid-3', 'dodongo-cube-1', 'dodongo-cube-2', 'dodongo-cube-3', 'dodongo-boss-1', 'dodongo-boss-2', 'dodongo-boss-3', 'fairy-din-1', 'fairy-din-2', 'fairy-din-3', 'fairy-spin-1', 'fairy-spin-2', 'fairy-spin-3', 'goron-bag-1', 'goron-bag-2', 'goron-bag-3', 'zora-div-1', 'zora-div-2', 'zora-div-3', 'zora-ruto-1', 'zora-ruto-2', 'zora-ruto-3', 'jabu-ruto-1', 'jabu-ruto-2', 'jabu-ruto-3', 'jabu-octo-1', 'jabu-octo-2', 'jabu-octo-3', 'jabu-boss-1', 'jabu-boss-2', 'jabu-boss-3', 'wallet-1', 'wallet-2', 'wallet-3', 'tot-1', 'tot-2', 'tot-3', 'dampe-1', 'dampe-2', 'dampe-3', 'epona-1', 'epona-2', 'epona-3', 'goron-tunic-1', 'goron-tunic-2', 'goron-tunic-3', 'forest-well-1', 'forest-well-2', 'forest-well-3', 'forest-twist-1', 'forest-twist-2', 'forest-twist-3', 'forest-poe-1', 'forest-poe-2', 'forest-poe-3', 'forest-boss-1', 'forest-boss-2', 'forest-boss-3', 'prelude-1', 'prelude-2', 'prelude-3', 'fire-1f-1', 'fire-1f-2', 'fire-1f-3', 'fire-3f-1', 'fire-3f-2', 'fire-3f-3', 'fire-4f-1', 'fire-4f-2', 'fire-4f-3', 'fire-hammer-1', 'fire-hammer-2', 'fire-hammer-3', 'fire-boss-1', 'fire-boss-2', 'fire-boss-3', 'fairy-magic-1', 'fairy-magic-2', 'fairy-magic-3', 'ice-block-1', 'ice-block-2', 'ice-block-3', 'ice-wolfos-1', 'ice-wolfos-2', 'ice-wolfos-3', 'water-1f-1', 'water-1f-2', 'water-1f-3', 'water-2f-1', 'water-2f-2', 'water-2f-3', 'water-3f-1', 'water-3f-2', 'water-3f-3', 'water-dark-1', 'water-dark-2', 'water-dark-3', 'water-key-1', 'water-key-2', 'water-key-3', 'water-boss-1', 'water-boss-2', 'water-boss-3', 'biggoron-npc-1', 'biggoron-npc-2', 'biggoron-npc-3', 'biggoron-time-1', 'biggoron-time-2', 'biggoron-time-3', 'well-entry-1', 'well-entry-2', 'well-entry-3', 'well-dead-1', 'well-dead-2', 'well-dead-3', 'well-exit-1', 'well-exit-2', 'well-exit-3', 'shadow-b1-1', 'shadow-b1-2', 'shadow-b1-3', 'shadow-b3-1', 'shadow-b3-2', 'shadow-b3-3', 'shadow-b4-1', 'shadow-b4-2', 'shadow-b4-3', 'shadow-boss-1', 'shadow-boss-2', 'shadow-boss-3', 'gerudo-1', 'gerudo-2', 'gerudo-3', 'gerudo-fight-1', 'gerudo-fight-2', 'gerudo-fight-3', 'spirit-desert-1', 'spirit-desert-2', 'spirit-desert-3', 'spirit-puz-1', 'spirit-puz-2', 'spirit-puz-3', 'spirit-boss-1', 'spirit-boss-2', 'spirit-boss-3', 'fairy-nayru-1', 'fairy-nayru-2', 'fairy-nayru-3', 'ganon-ord-1', 'ganon-ord-2', 'ganon-ord-3', 'ganon-fws-1', 'ganon-fws-2', 'ganon-fws-3', 'ganon-fls-1', 'ganon-fls-2', 'ganon-fls-3', 'fairy-def-1', 'fairy-def-2', 'fairy-def-3', 'ganon-prep-1', 'ganon-prep-2', 'ganon-prep-3', 'ganon-dorf-1', 'ganon-dorf-2', 'ganon-dorf-3', 'ganon-esc-1', 'ganon-esc-2', 'ganon-esc-3', 'ganon-beast-1', 'ganon-beast-2', 'ganon-beast-3');
+  and hint_id not in ('kokiri-gear-1', 'kokiri-gear-2', 'kokiri-gear-3', 'deku-tree-spider-1', 'deku-tree-spider-2', 'deku-tree-spider-3', 'deku-tree-1', 'deku-tree-2', 'deku-tree-3', 'deku-tree-b1-1', 'deku-tree-b1-2', 'deku-tree-b1-3', 'deku-tree-scrubs-1', 'deku-tree-scrubs-2', 'deku-tree-scrubs-3', 'deku-tree-gohma-1', 'deku-tree-gohma-2', 'deku-tree-gohma-3', 'hyrule-castle-1', 'hyrule-castle-2', 'hyrule-castle-3', 'hyrule-castle-guard-1', 'hyrule-castle-guard-2', 'hyrule-castle-guard-3', 'lost-woods-1', 'lost-woods-2', 'lost-woods-3', 'lost-woods-foe-1', 'lost-woods-foe-2', 'lost-woods-foe-3', 'kakariko-cucco-1', 'kakariko-cucco-2', 'kakariko-cucco-3', 'kakariko-prep-1', 'kakariko-prep-2', 'kakariko-prep-3', 'lonlon-child-1', 'lonlon-child-2', 'lonlon-child-3', 'dodongo-mid-1', 'dodongo-mid-2', 'dodongo-mid-3', 'dodongo-cube-1', 'dodongo-cube-2', 'dodongo-cube-3', 'dodongo-boss-1', 'dodongo-boss-2', 'dodongo-boss-3', 'fairy-din-1', 'fairy-din-2', 'fairy-din-3', 'fairy-spin-1', 'fairy-spin-2', 'fairy-spin-3', 'goron-bag-1', 'goron-bag-2', 'goron-bag-3', 'zora-div-1', 'zora-div-2', 'zora-div-3', 'zora-ruto-1', 'zora-ruto-2', 'zora-ruto-3', 'scarecrow-reg-1', 'scarecrow-reg-2', 'scarecrow-reg-3', 'scarecrow-use-1', 'scarecrow-use-2', 'scarecrow-use-3', 'jabu-ruto-1', 'jabu-ruto-2', 'jabu-ruto-3', 'jabu-octo-1', 'jabu-octo-2', 'jabu-octo-3', 'jabu-boss-1', 'jabu-boss-2', 'jabu-boss-3', 'wallet-1', 'wallet-2', 'wallet-3', 'tot-1', 'tot-2', 'tot-3', 'dampe-1', 'dampe-2', 'dampe-3', 'epona-1', 'epona-2', 'epona-3', 'goron-tunic-1', 'goron-tunic-2', 'goron-tunic-3', 'forest-well-1', 'forest-well-2', 'forest-well-3', 'forest-twist-1', 'forest-twist-2', 'forest-twist-3', 'forest-poe-1', 'forest-poe-2', 'forest-poe-3', 'forest-boss-1', 'forest-boss-2', 'forest-boss-3', 'prelude-1', 'prelude-2', 'prelude-3', 'fire-1f-1', 'fire-1f-2', 'fire-1f-3', 'fire-3f-1', 'fire-3f-2', 'fire-3f-3', 'fire-4f-1', 'fire-4f-2', 'fire-4f-3', 'fire-hammer-1', 'fire-hammer-2', 'fire-hammer-3', 'fire-boss-1', 'fire-boss-2', 'fire-boss-3', 'fairy-magic-1', 'fairy-magic-2', 'fairy-magic-3', 'ice-block-1', 'ice-block-2', 'ice-block-3', 'ice-wolfos-1', 'ice-wolfos-2', 'ice-wolfos-3', 'water-1f-1', 'water-1f-2', 'water-1f-3', 'water-2f-1', 'water-2f-2', 'water-2f-3', 'water-3f-1', 'water-3f-2', 'water-3f-3', 'water-dark-1', 'water-dark-2', 'water-dark-3', 'water-key-1', 'water-key-2', 'water-key-3', 'water-boss-1', 'water-boss-2', 'water-boss-3', 'biggoron-npc-1', 'biggoron-npc-2', 'biggoron-npc-3', 'biggoron-time-1', 'biggoron-time-2', 'biggoron-time-3', 'well-entry-1', 'well-entry-2', 'well-entry-3', 'well-dead-1', 'well-dead-2', 'well-dead-3', 'well-exit-1', 'well-exit-2', 'well-exit-3', 'shadow-b1-1', 'shadow-b1-2', 'shadow-b1-3', 'shadow-b3-1', 'shadow-b3-2', 'shadow-b3-3', 'shadow-b4-1', 'shadow-b4-2', 'shadow-b4-3', 'shadow-boss-1', 'shadow-boss-2', 'shadow-boss-3', 'gerudo-1', 'gerudo-2', 'gerudo-3', 'gerudo-fight-1', 'gerudo-fight-2', 'gerudo-fight-3', 'spirit-desert-1', 'spirit-desert-2', 'spirit-desert-3', 'spirit-puz-1', 'spirit-puz-2', 'spirit-puz-3', 'spirit-boss-1', 'spirit-boss-2', 'spirit-boss-3', 'fairy-nayru-1', 'fairy-nayru-2', 'fairy-nayru-3', 'ganon-ord-1', 'ganon-ord-2', 'ganon-ord-3', 'ganon-fws-1', 'ganon-fws-2', 'ganon-fws-3', 'ganon-fls-1', 'ganon-fls-2', 'ganon-fls-3', 'fairy-def-1', 'fairy-def-2', 'fairy-def-3', 'ganon-prep-1', 'ganon-prep-2', 'ganon-prep-3', 'ganon-dorf-1', 'ganon-dorf-2', 'ganon-dorf-3', 'ganon-esc-1', 'ganon-esc-2', 'ganon-esc-3', 'ganon-beast-1', 'ganon-beast-2', 'ganon-beast-3');
 
 insert into public.zhp_hints (
   game_id,
@@ -911,6 +931,12 @@ insert into public.zhp_hints (
   ('oot', 'zora-ruto-1', 'zora-domain', 'ruto-bottle', '루토의 편지·물고기', '편지를 주웠는데 자부자부님이 입을 안 열어요.', 20, 1, '편지의 ''배''는 선박이 아니라 거대한 신수의 뱃속이에요. 먼저 마을 왕에게 편지를 보여줘야 길이 열립니다.'),
   ('oot', 'zora-ruto-2', 'zora-domain', 'ruto-bottle', '루토의 편지·물고기', '편지를 주웠는데 자부자부님이 입을 안 열어요.', 20, 2, '킹 조라에게 편지를 보여주고 뒤쪽 조라의 샘으로 나가세요. 자부자부님 앞 조개 그릇에 먹을 것을 바쳐야 해요.'),
   ('oot', 'zora-ruto-3', 'zora-domain', 'ruto-bottle', '루토의 편지·물고기', '편지를 주웠는데 자부자부님이 입을 안 열어요.', 20, 3, '조라의 마을 아래층 얕은 물에서 빈 병으로 물고기를 한 마리 잡은 뒤, 자부자부님 앞 조개 모양 그릇에 물고기를 올려놓으면 입을 엽니다.'),
+  ('oot', 'scarecrow-reg-1', 'scarecrow-song', 'scarecrow-register', '보눌 등록 순서', '보눌 위치와 소년·성인 2회 등록 방법이 헷갈려요.', 10, 1, '보눌은 하일리아호 물가(호수 연구소 주변)에 서 있는 허수아비예요. 소년기 때 한 번, 성인기 때 한 번 같은 8음을 들려줘야 등록됩니다.'),
+  ('oot', 'scarecrow-reg-2', 'scarecrow-song', 'scarecrow-register', '보눌 등록 순서', '보눌 위치와 소년·성인 2회 등록 방법이 헷갈려요.', 10, 2, E'같은 음 8연타나 기존 노래와 겹치면 등록이 안 되므로, 외우기 쉬운 AXAX-AXAX(4-4 묶음)를 추천해요.\n소년기에 놓쳤더라도 빛의 프렐류드(XAX-AYX)와 물의 세레나데(LRA-AY)가 있으면 금방 다녀올 수 있어요.'),
+  ('oot', 'scarecrow-reg-3', 'scarecrow-song', 'scarecrow-register', '보눌 등록 순서', '보눌 위치와 소년·성인 2회 등록 방법이 헷갈려요.', 10, 3, E'소년 링크로 하일리아호 보눌(호수 연구소 옆)에게 오카리나(방향키 왼쪽) 제시 → AXAX-AXAX 입력\n성인 링크로 전환(빛의 프렐류드 XAX-AYX → 마스터 소드) 후 하일리아호 이동(물의 세레나데 LRA-AY)\n성인 링크로 보눌에게 다시 오카리나 제시 → AXAX-AXAX 입력해 악보 등록 완료\n팁: 이미 성인기에서 시작했다면 빛의 프렐류드(XAX-AYX)로 소년 복귀 → 물의 세레나데(LRA-AY)로 호수 워프해 소년기 등록부터 진행하세요'),
+  ('oot', 'scarecrow-use-1', 'scarecrow-song', 'scarecrow-usage', '피에르 소환 활용', '허수아비의 노래를 등록했는데 언제 어떻게 쓰나요?', 20, 1, '후크샷·롱샷을 얻은 뒤, 던전이나 필드에서 나비가 초록색으로 빛나며 특정 공중 위치로 날아가는 곳을 눈여겨보세요.'),
+  ('oot', 'scarecrow-use-2', 'scarecrow-song', 'scarecrow-usage', '피에르 소환 활용', '허수아비의 노래를 등록했는데 언제 어떻게 쓰나요?', 20, 2, E'나비가 초록색으로 반응하는 자리에서 허수아비의 노래(AXAX-AXAX)를 연주하면 허수아비 피에르가 나타납니다.\n피에르를 과녁 삼아 후크샷·롱샷으로 올라가면 지름길이나 숨겨진 보상을 챙길 수 있어요.'),
+  ('oot', 'scarecrow-use-3', 'scarecrow-song', 'scarecrow-usage', '피에르 소환 활용', '허수아비의 노래를 등록했는데 언제 어떻게 쓰나요?', 20, 3, E'나비가 초록색으로 날아가 멈추는 위치 확인 (주로 높은 절벽·던전 상층)\n그 자리에서 오카리나(방향키 왼쪽)로 AXAX-AXAX 연주 → 허수아비 피에르 소환\n소환된 피에르에게 후크샷·롱샷을 걸어 이동\n팁: 메인 스토리 완주 자체는 피에르 없이도 가능하지만, 등록해 두면 물의 신전·필드 이동이 훨씬 편해집니다'),
   ('oot', 'jabu-ruto-1', 'jabu-jabu', 'jabu-ruto-water', '루토·부메랑·촉수', '입구·루토 동행·수위 방·부메랑·3종 촉수 진행에서 막혔어요.', 10, 1, '입구 천장 스위치는 새총으로 쏘세요. 루토는 구멍 아래에서 두 번 말을 걸면 들 수 있고, 던지거나(ZR) 발판 무게추로 쓸 수 있어요.'),
   ('oot', 'jabu-ruto-2', 'jabu-jabu', 'jabu-ruto-water', '루토·부메랑·촉수', '입구·루토 동행·수위 방·부메랑·3종 촉수 진행에서 막혔어요.', 10, 2, '수위 방은 물을 뺀 상태에서 루토를 건너편 턱에 던져두고 물을 채워 건너세요. 분기 방 발판에 루토를 올리고 오른쪽 방 적을 전멸시키면 부메랑이 나옵니다.'),
   ('oot', 'jabu-ruto-3', 'jabu-jabu', 'jabu-ruto-water', '루토·부메랑·촉수', '입구·루토 동행·수위 방·부메랑·3종 촉수 진행에서 막혔어요.', 10, 3, E'입구 천장 새총 → 구멍 방에서 루토 따라 낙하·2번 대화\n수위 방 지나 분기 방 발판에 루토 배치 → 오른쪽 방 부메랑 획득\n빨강·파랑·초록 3종 촉수를 ZL+부메랑으로 제거 후 새 구멍 하강'),
